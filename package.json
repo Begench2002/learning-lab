@@ -1,0 +1,23 @@
+{
+  "name": "learning-lab",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Learning Lab — an interactive AI-powered learning platform",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @learning-lab/backend\" \"npm run dev -w @learning-lab/frontend\"",
+    "build": "npm run build -w @learning-lab/shared && npm run build -w @learning-lab/frontend && npm run build -w @learning-lab/backend",
+    "start": "npm run start -w @learning-lab/backend",
+    "test": "npm run test -w @learning-lab/shared && npm run test -w @learning-lab/backend && npm run test -w @learning-lab/frontend",
+    "typecheck": "npm run typecheck -w @learning-lab/shared && npm run typecheck -w @learning-lab/backend && npm run typecheck -w @learning-lab/frontend"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

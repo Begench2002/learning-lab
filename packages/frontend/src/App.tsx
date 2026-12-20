@@ -1,0 +1,53 @@
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AppHeader } from './components/AppHeader';
+import { fetchHealth } from './lib/api';
+import { HomePage } from './pages/HomePage';
+import { RoadmapPage } from './pages/RoadmapPage';
+import { WorkspacePage } from './pages/WorkspacePage';
+import { getPreferences, savePreferences, seedSampleWorkspaces } from './storage/db';
+
+function resolveTheme(preference: 'light' | 'dark' | 'system'): 'light' | 'dark' {
+  if (preference === 'light' || preference === 'dark') return preference;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+export function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [liveLabel, setLiveLabel] = useState('Checking tutor mode…');
+
+  useEffect(() => {
+    void seedSampleWorkspaces();
+    getPreferences().then((prefs) => {
+      const resolved = resolveTheme(prefs.theme);
+      setTheme(resolved);
+      document.documentElement.classList.toggle('dark', resolved === 'dark');
+    });
+    fetchHealth()
+      .then((health) => {
+        setLiveLabel(health.liveAi && health.liveSearch ? 'Live AI ready' : 'Sample and offline mode');
+      })
+      .catch(() => setLiveLabel('Backend unavailable — local samples still work'));
+  }, []);
+
+  async function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.classList.toggle('dark', next === 'dark');
+    const prefs = await getPreferences();
+    await savePreferences({ ...prefs, theme: next });
+  }
+
+  return (
+    <BrowserRouter>
+      <div className="app-shell">
+        <AppHeader theme={theme} onToggleTheme={() => void toggleTheme()} liveLabel={liveLabel} />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/workspace/:workspaceId" element={<RoadmapPage />} />
+          <Route path="/workspace/:workspaceId/lesson/:lessonId" element={<WorkspacePage />} />
+        </Routes>
+      </div>
+    </BrowserRouter>
+  );
+}
