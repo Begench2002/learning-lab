@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { PracticeContext } from './practice';
+import { useContext, useState } from 'react';
 import type { MultipleChoiceSpec } from '@learning-lab/shared';
 import { RichText } from '../components/RichText';
 
@@ -9,6 +10,7 @@ export function MultipleChoice({
   spec: MultipleChoiceSpec;
   onActivity?: (detail: string) => void;
 }) {
+  const register = useContext(PracticeContext);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
@@ -47,7 +49,9 @@ export function MultipleChoice({
           <button
             key={choice}
             className="btn w-full text-left"
+            aria-pressed={selected === choiceIndex}
             style={{
+              background: selected === choiceIndex ? 'var(--accent-soft)' : undefined,
               borderColor:
                 checked && choiceIndex === question.correctIndex
                   ? 'var(--accent)'
@@ -56,7 +60,15 @@ export function MultipleChoice({
                     : undefined,
             }}
             onClick={() => {
-              if (!checked) setSelected(choiceIndex);
+              if (checked) return;
+              setSelected(choiceIndex);
+              onActivity?.(`Selected “${choice}” for “${question.prompt}”`);
+              register?.(action => {
+                if (action === 'hint') return question.hints[0] ?? 'Review the lesson before choosing an answer.';
+                return choiceIndex === question.correctIndex
+                  ? 'Correct. ' + question.explanation
+                  : 'Not quite. ' + (question.hints[0] ?? 'Try a different choice.');
+              });
             }}
           >
             {choice}
@@ -88,6 +100,8 @@ export function MultipleChoice({
             className="btn"
             onClick={() => {
               setChecked(false);
+              register?.(null);
+              onActivity?.('');
               setSelected(null);
             }}
           >
@@ -104,6 +118,8 @@ export function MultipleChoice({
               onActivity?.(`Answered “${question.prompt}” with “${question.choices[selected ?? 0]}”`);
               return;
             }
+            register?.(null);
+            onActivity?.('');
             setIndex((current) => current + 1);
             setSelected(null);
             setChecked(false);

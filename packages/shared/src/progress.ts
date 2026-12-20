@@ -11,9 +11,10 @@ export function completedLessonCount(progress: LessonProgress[]): number {
 export function workspaceProgressPercent(workspace: Workspace, progress: LessonProgress[]): number {
   const total = lessonCount(workspace);
   if (total === 0) return 0;
-  const completed = progress.filter(
+  const completedIds = new Set(progress.filter(
     (item) => item.workspaceId === workspace.id && item.completed,
-  ).length;
+  ).map(item => item.lessonId));
+  const completed = flattenLessons(workspace).filter(({ lesson }) => completedIds.has(lesson.id)).length;
   return Math.round((completed / total) * 100);
 }
 

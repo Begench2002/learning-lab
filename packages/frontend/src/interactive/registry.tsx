@@ -35,7 +35,7 @@ function InteractiveView({
 }) {
   switch (spec.type) {
     case 'binary-converter':
-      return <BinaryConverter spec={spec} />;
+      return <BinaryConverter spec={spec} onActivity={onActivity} />;
     case 'math-graph':
       return <MathGraph spec={spec} />;
     case 'sorting-visualizer':

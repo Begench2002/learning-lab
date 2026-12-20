@@ -11,6 +11,7 @@ export function TutorPanel({
   learnerActivity,
   collapsed,
   onToggle,
+  onPractice,
 }: {
   workspace: Workspace;
   lesson: Lesson;
@@ -18,6 +19,7 @@ export function TutorPanel({
   learnerActivity: string;
   collapsed: boolean;
   onToggle: () => void;
+  onPractice?: (action: 'hint' | 'check') => string | undefined;
 }) {
   const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [draft, setDraft] = useState('');
@@ -31,7 +33,7 @@ export function TutorPanel({
   }, [workspace.id, lesson.id]);
 
   async function send(message: string, action: 'ask' | 'hint' | 'explain' | 'check' = 'ask') {
-    if (!message.trim()) return;
+    if (busy || !message.trim()) return;
     setBusy(true);
     const userMessage: TutorMessage = {
       id: `msg_${Date.now()}`,
@@ -42,22 +44,31 @@ export function TutorPanel({
     };
     const nextMessages = [...messages, userMessage];
     setMessages(nextMessages);
-    setDraft('');
+    if (action === 'ask') setDraft('');
     try {
-      const response = await askTutor({
-        workspaceId: workspace.id,
-        lessonId: lesson.id,
-        message,
-        selectedText: selectedText || undefined,
-        action,
-        lessonTitle: lesson.title,
-        lessonText: lessonPlainText(lesson, workspace),
-        sources: workspace.sources,
-        learnerActivity,
-        history: nextMessages
-          .filter((item) => item.role === 'user' || item.role === 'assistant')
-          .map((item) => ({ role: item.role as 'user' | 'assistant', content: item.content })),
-      });
+      const local = action === 'hint' || action === 'check' ? onPractice?.(action) : undefined;
+      const response = local
+        ? { mode: 'offline' as const, reply: local, citations: [] }
+        : action === 'check' && !learnerActivity
+          ? {
+              mode: 'offline' as const,
+              reply: 'Try an exercise first or send your answer in the question box.',
+              citations: [],
+            }
+          : await askTutor({
+              workspaceId: workspace.id,
+              lessonId: lesson.id,
+              message,
+              selectedText: selectedText || undefined,
+              action,
+              lessonTitle: lesson.title,
+              lessonText: lessonPlainText(lesson, workspace),
+              sources: workspace.sources,
+              learnerActivity,
+              history: nextMessages
+                .filter((item) => item.role === 'user' || item.role === 'assistant')
+                .map((item) => ({ role: item.role as 'user' | 'assistant', content: item.content })),
+            });
       setMode(response.mode);
       const assistant: TutorMessage = {
         id: `msg_${Date.now()}_a`,
@@ -77,6 +88,7 @@ export function TutorPanel({
         updatedAt: new Date().toISOString(),
       });
     } catch (error) {
+      if (action === 'ask') setDraft((current) => current || message);
       const assistant: TutorMessage = {
         id: `msg_${Date.now()}_err`,
         role: 'assistant',
@@ -106,7 +118,9 @@ export function TutorPanel({
         <div>
           <h2 className="text-xl">AI tutor</h2>
           <p className="muted text-sm">
-            {mode === 'live' ? 'Live tutor using OpenAI and Exa' : 'Offline / sample tutor grounded in this lesson'}
+            {mode === 'live'
+              ? 'Live tutor using OpenAI and Exa'
+              : 'Offline / sample tutor grounded in this lesson'}
           </p>
         </div>
         <button className="btn" onClick={onToggle}>
@@ -133,10 +147,18 @@ export function TutorPanel({
         ))}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button className="btn" onClick={() => void send('Give me a hint for this lesson.', 'hint')}>
+        <button
+          disabled={busy}
+          className="btn"
+          onClick={() => void send('Give me a hint for this lesson.', 'hint')}
+        >
           Hint
         </button>
-        <button className="btn" onClick={() => void send('Check my current understanding of this lesson.', 'check')}>
+        <button
+          disabled={busy}
+          className="btn"
+          onClick={() => void send('Check my current exercise.', 'check')}
+        >
           Check answer
         </button>
       </div>
@@ -147,7 +169,12 @@ export function TutorPanel({
           void send(draft);
         }}
       >
-        <input className="input" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about this lesson" />
+        <input
+          className="input"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Ask about this lesson"
+        />
         <button className="btn btn-primary" disabled={busy}>
           Send
         </button>
