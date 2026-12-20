@@ -50,6 +50,7 @@ it('checks practice locally, hides test totals and keeps notes separate on navig
   await user.click(await screen.findByRole('link', { name: /Start learning/ }));
   await user.click(await screen.findByText('Practice'));
   await user.click(screen.getByLabelText('Toggle bit with weight 4'));
+  await user.click(screen.getByText('Ask tutor'));
   await user.click(screen.getByText('Check answer'));
   expect(screen.getByRole('status')).toHaveTextContent('1 too low');
   await user.click(screen.getByLabelText('Toggle bit with weight 1'));
@@ -57,12 +58,15 @@ it('checks practice locally, hides test totals and keeps notes separate on navig
   expect(screen.getByRole('status')).toHaveTextContent('Correct');
   await user.click(screen.getByText('Test'));
   expect(screen.queryByText('Unsigned')).toBeNull();
+  await user.click(screen.getByText('Outline & notes'));
   await user.type(screen.getByLabelText('Lesson notes'), 'first');
   await user.click(screen.getByText(/Next lesson/));
+  await user.click(await screen.findByText('Outline & notes'));
   expect(await screen.findByDisplayValue('second')).toBeVisible();
   expect(await getNote(sample.id, 'ca-l1')).toMatchObject({ body: 'first' });
   expect(screen.queryByText(/1 too low/)).toBeNull();
   await user.click(screen.getByText(/Previous/));
+  await user.click(await screen.findByText('Outline & notes'));
   expect(await screen.findByDisplayValue('first')).toBeVisible();
   await waitFor(async () => expect(await getNote(sample.id, 'ca-l2')).toMatchObject({ body: 'second' }));
 });
@@ -90,6 +94,7 @@ it('checks the selected multiple-choice response through the tutor', async () =>
   expect(choice).toBeTruthy();
   await user.click(choice!);
   expect(choice).toHaveAttribute('aria-pressed', 'true');
+  await user.click(screen.getByText('Ask tutor'));
   await user.click(screen.getAllByText('Check answer').at(-1)!);
   expect(await screen.findByText(/^(Correct|Not quite)\./)).toBeVisible();
 });

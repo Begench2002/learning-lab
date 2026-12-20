@@ -83,22 +83,21 @@ export function BinaryConverter({
   }, [bits, mode, target, attempts, hinted, solved, register, onActivity]);
 
   return (
-    <section className="panel p-4 space-y-4">
-      <div>
-        <p className="muted text-sm uppercase tracking-wide">Interactive</p>
+    <section className="instrument">
+      <div className="instrument-top">
         <h3 className="text-xl">{spec.title ?? 'Binary converter'}</h3>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {(['Explore', 'Practice', 'Test'] as const).map((item) => (
-          <button
-            key={item}
-            className={mode === item ? 'btn btn-primary' : 'btn'}
-            aria-pressed={mode === item}
-            onClick={() => start(item, 0)}
-          >
-            {item}
-          </button>
-        ))}
+        <div className="modes">
+          {(['Explore', 'Practice', 'Test'] as const).map((item) => (
+            <button
+              key={item}
+              className={mode === item ? 'btn btn-primary' : 'btn'}
+              aria-pressed={mode === item}
+              onClick={() => start(item, 0)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
       </div>
       {mode !== 'Explore' && (
         <div className="rounded-xl p-3" style={{ background: 'var(--accent-soft)' }}>
@@ -108,29 +107,45 @@ export function BinaryConverter({
           </p>
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
-        {bits.map((bit, index) => {
-          const weight = 1 << (width - 1 - index);
-          return (
-            <button
-              key={index}
-              className={`bit ${bit ? 'on' : ''}`}
-              aria-pressed={Boolean(bit)}
-              onClick={() => {
-                setFeedback('');
-                setSolved(false);
-                setBits((current) =>
-                  current.map((value, bitIndex) => (bitIndex === index ? (value ? 0 : 1) : value)),
-                );
-              }}
-              aria-label={`Toggle bit with weight ${weight}`}
-            >
-              <div>{bit}</div>
-              <div className="text-[10px] font-medium opacity-80">{weight}</div>
-            </button>
-          );
-        })}
+      {mode === 'Explore' && <p className="muted">Flip a switch to add or remove its value.</p>}
+      <div className="chassis">
+        <div
+          className="bank"
+          style={{ gridTemplateColumns: `repeat(${Math.min(width, 8)}, minmax(0, 1fr))` }}
+        >
+          {bits.map((bit, index) => {
+            const weight = 1 << (width - 1 - index);
+            return (
+              <button
+                key={index}
+                className={`bit ${bit ? 'on' : ''}`}
+                aria-pressed={Boolean(bit)}
+                onClick={() => {
+                  setFeedback('');
+                  setSolved(false);
+                  setBits((current) =>
+                    current.map((value, bitIndex) => (bitIndex === index ? (value ? 0 : 1) : value)),
+                  );
+                }}
+                aria-label={`Toggle bit with weight ${weight}`}
+              >
+                <span className="weight">{weight}</span>
+                <span className="led" />
+                <span className="rocker">
+                  <span>{bit}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
+      {(mode !== 'Test' || solved) && (
+        <div className="readout" aria-live="polite" aria-atomic="true">
+          <span>Current value</span>
+          <strong key={unsigned}>{unsigned}</strong>
+          <span>{bits.flatMap((bit, i) => (bit ? [2 ** (width - i - 1)] : [])).join(' + ') || '0'}</span>
+        </div>
+      )}
       {mode !== 'Explore' && (
         <>
           <div className="flex flex-wrap gap-2">
@@ -154,15 +169,15 @@ export function BinaryConverter({
       )}
       {(mode !== 'Test' || solved) && (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="conversion">
             <Stat label="Unsigned" value={String(unsigned)} />
             <Stat label="Hexadecimal" value={`0x${hex}`} />
             {spec.showTwosComplement !== false && <Stat label="Two’s complement" value={String(signed)} />}
           </div>
-          <div>
-            <p className="muted text-sm mb-2">
+          <details>
+            <summary className="muted text-sm mb-2 cursor-pointer">
               {spec.showTwosComplement !== false ? 'Signed bit weights' : 'Unsigned bit weights'}
-            </p>
+            </summary>
             <ul className="space-y-1 text-sm">
               {bits.map((bit, index) => {
                 const place = width - 1 - index;
@@ -179,7 +194,7 @@ export function BinaryConverter({
                 );
               })}
             </ul>
-          </div>
+          </details>
         </>
       )}
     </section>

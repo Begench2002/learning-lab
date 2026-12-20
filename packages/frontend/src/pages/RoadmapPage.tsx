@@ -1,3 +1,4 @@
+import { Signal } from '../components/Signal';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -63,7 +64,7 @@ export function RoadmapPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-5 pb-16">
+    <main className="roadmap mx-auto max-w-5xl px-5 pb-16">
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Link to="/" className="btn no-underline">
           Home
@@ -107,7 +108,8 @@ export function RoadmapPage() {
           ))}
         </div>
       )}
-      <div className="panel mt-5 flex flex-wrap items-center gap-5 p-5">
+      <div className="panel resume mt-5 flex flex-wrap items-center gap-5 p-5">
+        <Signal />
         <div className="min-w-0 flex-1 basis-56">
           <p className="muted text-sm">
             {remaining.length

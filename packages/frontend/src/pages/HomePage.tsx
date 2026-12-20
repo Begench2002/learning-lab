@@ -1,3 +1,4 @@
+import { Signal } from '../components/Signal';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -8,7 +9,13 @@ import {
 } from '@learning-lab/shared';
 import { ProvenanceBadge } from '../components/ProvenanceBadge';
 import { createLearningWorkspace } from '../lib/api';
-import { getProgress, listWorkspaces, saveUploadedFile, saveWorkspace, seedSampleWorkspaces } from '../storage/db';
+import {
+  getProgress,
+  listWorkspaces,
+  saveUploadedFile,
+  saveWorkspace,
+  seedSampleWorkspaces,
+} from '../storage/db';
 
 const EXAMPLES = [
   'Teach me computer architecture from scratch',
@@ -34,7 +41,10 @@ export function HomePage() {
     const items = await listWorkspaces();
     setWorkspaces(items);
     const entries = await Promise.all(
-      items.map(async (workspace) => [workspace.id, workspaceProgressPercent(workspace, await getProgress(workspace.id))] as const),
+      items.map(
+        async (workspace) =>
+          [workspace.id, workspaceProgressPercent(workspace, await getProgress(workspace.id))] as const,
+      ),
     );
     setProgressMap(Object.fromEntries(entries));
   }
@@ -43,7 +53,10 @@ export function HomePage() {
     void refresh();
   }, []);
 
-  const canStart = useMemo(() => topic.trim().length > 0 || files.length > 0 || links.trim().length > 0, [topic, files, links]);
+  const canStart = useMemo(
+    () => topic.trim().length > 0 || files.length > 0 || links.trim().length > 0,
+    [topic, files, links],
+  );
 
   async function start() {
     if (!canStart) return;
@@ -54,7 +67,8 @@ export function HomePage() {
         files.map(async (file) => ({
           name: file.name,
           mimeType: file.type || 'application/octet-stream',
-          textExcerpt: file.type.startsWith('text/') || file.name.endsWith('.md') ? await file.text() : undefined,
+          textExcerpt:
+            file.type.startsWith('text/') || file.name.endsWith('.md') ? await file.text() : undefined,
         })),
       );
       const requestTopic = topic.trim() || documents[0]?.name || links.split('\n')[0] || 'Uploaded materials';
@@ -81,12 +95,12 @@ export function HomePage() {
 
   return (
     <main className="mx-auto max-w-5xl px-5 pb-16">
-      <section className="panel mx-auto mt-6 max-w-3xl p-6 sm:p-8">
-        <h1 className="text-4xl sm:text-5xl">What do you want to learn?</h1>
-        <p className="muted mt-3">
-          Start with a topic, a document, or both. Optional details help the curriculum match your course.
-        </p>
+      <section className="composer">
+        <Signal />
+        <h1>What do you want to learn?</h1>
+        <p className="muted mt-3">Pick a topic or bring your own material. Learn at your own pace.</p>
         <textarea
+          aria-label="Learning goal"
           className="textarea mt-5 min-h-28"
           placeholder="Teach me computer architecture from scratch"
           value={topic}
@@ -100,7 +114,7 @@ export function HomePage() {
           ))}
         </div>
         <button className="btn btn-ghost mt-4 px-0" onClick={() => setPersonalizationOpen((value) => !value)}>
-          {personalizationOpen ? 'Hide optional personalization' : 'Optional personalization and sources'}
+          {personalizationOpen ? 'Hide optional personalization' : '＋ Add materials or personalize'}
         </button>
         {personalizationOpen && (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -120,7 +134,9 @@ export function HomePage() {
                   className="input mt-1"
                   placeholder={label}
                   value={personalization[key] ?? ''}
-                  onChange={(event) => setPersonalization((current) => ({ ...current, [key]: event.target.value }))}
+                  onChange={(event) =>
+                    setPersonalization((current) => ({ ...current, [key]: event.target.value }))
+                  }
                 />
               </label>
             ))}
@@ -136,7 +152,11 @@ export function HomePage() {
             </label>
             <label className="text-sm sm:col-span-2">
               Website links, one per line
-              <textarea className="textarea mt-1 min-h-20" value={links} onChange={(event) => setLinks(event.target.value)} />
+              <textarea
+                className="textarea mt-1 min-h-20"
+                value={links}
+                onChange={(event) => setLinks(event.target.value)}
+              />
             </label>
             <label className="text-sm sm:col-span-2">
               Attach PDFs, slides, syllabuses, homework, textbooks, or notes
@@ -147,7 +167,9 @@ export function HomePage() {
                 onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
               />
             </label>
-            {files.length > 0 && <p className="muted text-sm sm:col-span-2">{files.map((file) => file.name).join(', ')}</p>}
+            {files.length > 0 && (
+              <p className="muted text-sm sm:col-span-2">{files.map((file) => file.name).join(', ')}</p>
+            )}
           </div>
         )}
         <div className="mt-5 flex items-center gap-3">
@@ -161,14 +183,15 @@ export function HomePage() {
       <section className="mt-10">
         <h2 className="text-2xl">Your workspaces</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {workspaces.map((workspace) => (
+          {workspaces.map((workspace, index) => (
             <Link
               key={workspace.id}
               to={`/workspace/${workspace.id}`}
-              className="panel block p-5 no-underline"
+              className="panel course-tile block p-5 no-underline"
               style={{ color: 'var(--ink)' }}
             >
               <div className="flex items-center justify-between gap-3">
+                <Signal variant={index} />
                 <ProvenanceBadge provenance={workspace.provenance} />
                 <span className="muted text-sm">{progressMap[workspace.id] ?? 0}% complete</span>
               </div>
@@ -176,7 +199,7 @@ export function HomePage() {
               <p className="muted mt-2">{workspace.summary}</p>
               <div className="muted mt-4 flex flex-wrap gap-4 text-sm">
                 <span>{lessonCount(workspace)} lessons</span>
-                <span>Updated {new Date(workspace.updatedAt).toLocaleString()}</span>
+                <span>Open roadmap →</span>
               </div>
             </Link>
           ))}

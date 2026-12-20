@@ -1,3 +1,4 @@
+import { DrawingCanvas } from '../interactive/DrawingCanvas';
 import { PracticeContext, type PracticeHandler } from '../interactive/practice';
 import { useCallback, useRef, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -33,6 +34,7 @@ export function WorkspacePage() {
 }
 
 function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonId: string }) {
+  const [pad, setPad] = useState(false);
   const practice = useRef<PracticeHandler | null>(null);
   const register = useCallback((handler: PracticeHandler | null) => {
     practice.current = handler;
@@ -64,8 +66,8 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
       setProgressRows(rows);
       setCompleted(rows.some((row) => row.lessonId === lessonId && row.completed));
       setNote(saved?.body ?? '');
-      setLeftOpen(prefs.leftPanelOpen);
-      setRightOpen(prefs.rightPanelOpen);
+      setLeftOpen(prefs.leftPanelOpen && window.innerWidth > 1100);
+      setRightOpen(prefs.rightPanelOpen && window.innerWidth > 1100);
       setLoaded(true);
     });
     return () => {
@@ -74,6 +76,11 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
   }, [workspaceId, lessonId]);
 
   function panels(left: boolean, right: boolean) {
+    if (window.innerWidth <= 1100) {
+      setLeftOpen(left && (!right || rightOpen));
+      setRightOpen(right && (!left || leftOpen));
+      return;
+    }
     setLeftOpen(left);
     setRightOpen(right);
     void getPreferences().then((prefs) =>
@@ -98,20 +105,37 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
     .join(' ');
 
   return (
-    <main className="px-3 pb-4">
-      <div className="mb-3 flex flex-wrap items-center gap-2 px-2">
+    <main
+      className="studio"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') panels(false, false);
+      }}
+    >
+      <div className="tools">
         <Link to={`/workspace/${workspace.id}`} className="btn no-underline">
-          Roadmap
+          ← Roadmap
         </Link>
         <ProvenanceBadge provenance={workspace.provenance} />
-        <span className="muted text-sm">{overall}% complete</span>
+        <span className="muted text-sm">
+          {index + 1} / {lessons.length} · {overall}% complete
+        </span>
+        <span className="grow" />
+        <button className="btn" aria-expanded={leftOpen} onClick={() => panels(!leftOpen, rightOpen)}>
+          Outline &amp; notes
+        </button>
+        <button className="btn" aria-expanded={pad} onClick={() => setPad(!pad)}>
+          Scratchpad
+        </button>
+        <button className="btn" aria-expanded={rightOpen} onClick={() => panels(leftOpen, !rightOpen)}>
+          Ask tutor
+        </button>
         <button className="btn" onClick={() => panels(!leftOpen && !rightOpen, !leftOpen && !rightOpen)}>
           {!leftOpen && !rightOpen ? 'Show panels' : 'Focus mode'}
         </button>
       </div>
       <div className={gridClass}>
         {leftOpen ? (
-          <aside className="panel overflow-auto p-4">
+          <aside className="panel outline-panel overflow-auto p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xl">Course</h2>
               <button className="btn" onClick={() => panels(false, rightOpen)}>
@@ -189,7 +213,14 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
           </aside>
         )}
 
-        <section className="panel overflow-auto p-5">
+        <section className="lesson-stage">
+          {pad && (
+            <DrawingCanvas
+              workspaceId={workspaceId}
+              lessonId={lessonId}
+              spec={{ type: 'drawing-canvas', id: '__lesson-pad', title: 'Scratchpad', background: 'grid' }}
+            />
+          )}
           <PracticeContext.Provider value={register}>
             <LessonContent
               workspace={workspace}
@@ -198,6 +229,7 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
               onExplainSelection={(text) => {
                 setSelectedText(text);
                 setRightOpen(true);
+                if (window.innerWidth <= 1100) setLeftOpen(false);
               }}
             />
           </PracticeContext.Provider>
