@@ -170,7 +170,7 @@ export async function getPreferences(): Promise<AppPreferences> {
     (await db.get('preferences', 'app')) ?? {
       theme: 'system',
       leftPanelOpen: true,
-      rightPanelOpen: true,
+      rightPanelOpen: false,
     }
   );
 }

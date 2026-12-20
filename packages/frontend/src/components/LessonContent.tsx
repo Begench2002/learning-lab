@@ -1,4 +1,4 @@
-import type { Lesson, Workspace } from '@learning-lab/shared';
+import { safeParseInteractiveSpec, type Lesson, type Workspace } from '@learning-lab/shared';
 import { renderInteractive } from '../interactive/registry';
 import { MathBlock, RichText } from './RichText';
 
@@ -13,6 +13,12 @@ export function LessonContent({
   onActivity?: (detail: string) => void;
   onExplainSelection?: (text: string) => void;
 }) {
+  // Lead with the hands-on lab, while keeping all reading and citations in order below.
+  const lab = lesson.blocks.find(
+    (block) =>
+      block.type === 'interactive' &&
+      safeParseInteractiveSpec(workspace.interactives[block.componentId]).data?.type === 'binary-converter',
+  );
   return (
     <article
       className="space-y-4"
@@ -22,10 +28,16 @@ export function LessonContent({
       }}
     >
       <div>
-        <p className="muted text-sm uppercase tracking-wide">Lesson</p>
+        <p className="eyebrow">Lesson · {lesson.estimatedMinutes} min</p>
         <h1 className="text-4xl">{lesson.title}</h1>
         <p className="muted mt-2">{lesson.summary}</p>
       </div>
+      {lab?.type === 'interactive' &&
+        renderInteractive(workspace.interactives[lab.componentId], {
+          workspaceId: workspace.id,
+          lessonId: lesson.id,
+          onActivity,
+        })}
       {lesson.objectives.length > 0 && (
         <div className="rounded-2xl p-4" style={{ background: 'var(--accent-soft)' }}>
           <strong>Learning objectives</strong>
@@ -37,6 +49,7 @@ export function LessonContent({
         </div>
       )}
       {lesson.blocks.map((block, index) => {
+        if (block === lab) return null;
         if (block.type === 'heading') {
           const Tag = block.level === 2 ? 'h2' : 'h3';
           return (
@@ -67,7 +80,11 @@ export function LessonContent({
         }
         if (block.type === 'callout') {
           return (
-            <div key={index} className="rounded-2xl border p-4" style={{ borderColor: 'var(--line)', background: 'var(--bg-elevated)' }}>
+            <div
+              key={index}
+              className="rounded-2xl border p-4"
+              style={{ borderColor: 'var(--line)', background: 'var(--bg-elevated)' }}
+            >
               {block.title && <strong>{block.title}</strong>}
               <p className="mt-1">
                 <RichText text={block.text} />
@@ -78,7 +95,11 @@ export function LessonContent({
         if (block.type === 'quote') {
           const source = workspace.sources.find((item) => item.id === block.sourceId);
           return (
-            <blockquote key={index} className="border-l-4 pl-4 italic" style={{ borderColor: 'var(--accent)' }}>
+            <blockquote
+              key={index}
+              className="border-l-4 pl-4 italic"
+              style={{ borderColor: 'var(--accent)' }}
+            >
               {block.text}
               {source && (
                 <footer className="muted mt-2 not-italic text-sm">
