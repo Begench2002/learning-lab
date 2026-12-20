@@ -9,7 +9,12 @@ import {
 } from '@learning-lab/shared';
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? '';
-const REQUEST_TIMEOUT_MS = 4000;
+const deadlines = { '/api/health': 5000, '/api/tutor': 30000, '/api/learn': 90000 };
+let retryAfter = 0;
+function markUnavailable() {
+  backendState = 'down';
+  retryAfter = Date.now() + 15000;
+}
 
 let backendState: 'unknown' | 'up' | 'down' = 'unknown';
 
@@ -25,15 +30,17 @@ function apiUrl(path: string): string {
   return `${API_BASE}${path}`;
 }
 
-async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+async function apiFetch(path: keyof typeof deadlines, init?: RequestInit): Promise<Response> {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = window.setTimeout(() => controller.abort(), deadlines[path]);
   try {
     return await fetch(apiUrl(path), { ...init, signal: controller.signal });
   } finally {
     window.clearTimeout(timer);
   }
 }
+
+class RequestError extends Error {}
 
 function isClientError(status: number): boolean {
   return status >= 400 && status < 500 && status !== 404 && status !== 405;
@@ -43,28 +50,30 @@ export async function fetchHealth(): Promise<HealthResponse> {
   try {
     const response = await apiFetch('/api/health');
     if (!response.ok) {
-      backendState = 'down';
+      markUnavailable();
       return OFFLINE_HEALTH;
     }
     backendState = 'up';
     return (await response.json()) as HealthResponse;
   } catch {
-    backendState = 'down';
+    markUnavailable();
     return OFFLINE_HEALTH;
   }
 }
 
 async function backendAvailable(): Promise<boolean> {
-  if (backendState === 'unknown') {
+  if (backendState === 'unknown' || (backendState === 'down' && Date.now() >= retryAfter)) {
     await fetchHealth();
   }
   return backendState === 'up';
 }
 
 function localDemoWorkspace(request: LearnRequest): Workspace {
-  return createDemoWorkspace(request, [], [
-    'Live research was unavailable, so this workspace was created locally as a demo.',
-  ]);
+  return createDemoWorkspace(
+    request,
+    [],
+    ['Live research was unavailable, so this workspace was created locally as a demo.'],
+  );
 }
 
 export async function createLearningWorkspace(request: LearnRequest): Promise<Workspace> {
@@ -83,15 +92,15 @@ export async function createLearningWorkspace(request: LearnRequest): Promise<Wo
     }
     if (isClientError(response.status)) {
       const detail = await response.text();
-      throw new Error(detail || `Request failed (${response.status})`);
+      throw new RequestError(detail || `Request failed (${response.status})`);
     }
   } catch (error) {
-    if (error instanceof Error && (error.message.startsWith('Request failed') || error.message.startsWith('{'))) {
+    if (error instanceof RequestError) {
       throw error;
     }
   }
 
-  backendState = 'down';
+  markUnavailable();
   return localDemoWorkspace(request);
 }
 
@@ -111,18 +120,19 @@ export async function askTutor(request: TutorRequest): Promise<TutorResponse> {
     }
     if (isClientError(response.status)) {
       const detail = await response.text();
-      throw new Error(detail || `Request failed (${response.status})`);
+      throw new RequestError(detail || `Request failed (${response.status})`);
     }
   } catch (error) {
-    if (error instanceof Error && (error.message.startsWith('Request failed') || error.message.startsWith('{'))) {
+    if (error instanceof RequestError) {
       throw error;
     }
   }
 
-  backendState = 'down';
+  markUnavailable();
   return offlineTutorReply(request);
 }
 
 export function resetBackendStateForTests() {
   backendState = 'unknown';
+  retryAfter = 0;
 }

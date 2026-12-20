@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { PracticeContext, type PracticeHandler } from '../interactive/practice';
+import { useCallback, useRef, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   chapterProgressPercent,
@@ -22,11 +23,25 @@ import {
 
 export function WorkspacePage() {
   const { workspaceId = '', lessonId = '' } = useParams();
+  return (
+    <LessonSession
+      key={JSON.stringify([workspaceId, lessonId])}
+      workspaceId={workspaceId}
+      lessonId={lessonId}
+    />
+  );
+}
+
+function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonId: string }) {
+  const practice = useRef<PracticeHandler | null>(null);
+  const register = useCallback((handler: PracticeHandler | null) => {
+    practice.current = handler;
+  }, []);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [completed, setCompleted] = useState(false);
   const [progressRows, setProgressRows] = useState<Awaited<ReturnType<typeof getProgress>>>([]);
   const [note, setNote] = useState('');
-  const [noteReady, setNoteReady] = useState(false);
+
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [selectedText, setSelectedText] = useState('');
@@ -34,56 +49,51 @@ export function WorkspacePage() {
 
   const found = workspace ? findLesson(workspace, lessonId) : null;
 
-  async function load() {
-    await seedSampleWorkspaces();
-    const item = await getWorkspace(workspaceId);
-    setWorkspace(item ?? null);
-    const rows = await getProgress(workspaceId);
-    setProgressRows(rows);
-    setCompleted(rows.some((row) => row.lessonId === lessonId && row.completed));
-    setNoteReady(false);
-    const storedNote = await getNote(workspaceId, lessonId);
-    setNote(storedNote?.body ?? '');
-    setNoteReady(true);
-    const prefs = await getPreferences();
-    setLeftOpen(prefs.leftPanelOpen);
-    setRightOpen(prefs.rightPanelOpen);
-  }
-
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    void load();
+    let active = true;
+    void seedSampleWorkspaces().then(async () => {
+      const [item, rows, saved, prefs] = await Promise.all([
+        getWorkspace(workspaceId),
+        getProgress(workspaceId),
+        getNote(workspaceId, lessonId),
+        getPreferences(),
+      ]);
+      if (!active) return;
+      setWorkspace(item ?? null);
+      setProgressRows(rows);
+      setCompleted(rows.some((row) => row.lessonId === lessonId && row.completed));
+      setNote(saved?.body ?? '');
+      setLeftOpen(prefs.leftPanelOpen);
+      setRightOpen(prefs.rightPanelOpen);
+      setLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
   }, [workspaceId, lessonId]);
 
-  useEffect(() => {
-    if (!noteReady || !workspace) return;
-    const timer = window.setTimeout(() => {
-      void saveNote(workspace.id, note, lessonId);
-    }, 250);
-    const flush = () => {
-      void saveNote(workspace.id, note, lessonId);
-    };
-    window.addEventListener('beforeunload', flush);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('beforeunload', flush);
-      flush();
-    };
-  }, [note, noteReady, workspace, lessonId]);
+  function panels(left: boolean, right: boolean) {
+    setLeftOpen(left);
+    setRightOpen(right);
+    void getPreferences().then((prefs) =>
+      savePreferences({ ...prefs, leftPanelOpen: left, rightPanelOpen: right }),
+    );
+  }
 
   const overall = useMemo(
     () => (workspace ? workspaceProgressPercent(workspace, progressRows) : 0),
     [workspace, progressRows],
   );
 
+  if (!loaded) return <main className="p-8">Loading lesson…</main>;
   if (!workspace || !found) {
     return <main className="p-8">Lesson not found.</main>;
   }
 
-  const gridClass = [
-    'workspace-grid',
-    leftOpen ? '' : 'left-collapsed',
-    rightOpen ? '' : 'right-collapsed',
-  ]
+  const lessons = workspace.chapters.flatMap((chapter) => chapter.lessons);
+  const index = lessons.findIndex((lesson) => lesson.id === lessonId);
+  const gridClass = ['workspace-grid', leftOpen ? '' : 'left-collapsed', rightOpen ? '' : 'right-collapsed']
     .filter(Boolean)
     .join(' ');
 
@@ -95,19 +105,16 @@ export function WorkspacePage() {
         </Link>
         <ProvenanceBadge provenance={workspace.provenance} />
         <span className="muted text-sm">{overall}% complete</span>
+        <button className="btn" onClick={() => panels(!leftOpen && !rightOpen, !leftOpen && !rightOpen)}>
+          {!leftOpen && !rightOpen ? 'Show panels' : 'Focus mode'}
+        </button>
       </div>
       <div className={gridClass}>
         {leftOpen ? (
           <aside className="panel overflow-auto p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xl">Course</h2>
-              <button
-                className="btn"
-                onClick={() => {
-                  setLeftOpen(false);
-                  void savePreferences({ theme: 'system', leftPanelOpen: false, rightPanelOpen: rightOpen });
-                }}
-              >
+              <button className="btn" onClick={() => panels(false, rightOpen)}>
                 Hide
               </button>
             </div>
@@ -117,7 +124,9 @@ export function WorkspacePage() {
                 <div key={chapter.id}>
                   <div className="flex justify-between gap-2 text-sm">
                     <strong>{chapter.title}</strong>
-                    <span className="muted">{chapterProgressPercent(chapter, workspace.id, progressRows)}%</span>
+                    <span className="muted">
+                      {chapterProgressPercent(chapter, workspace.id, progressRows)}%
+                    </span>
                   </div>
                   <div className="mt-2 space-y-1">
                     {chapter.lessons.map((lesson) => (
@@ -142,7 +151,11 @@ export function WorkspacePage() {
               <textarea
                 className="textarea mt-2 min-h-32"
                 value={note}
-                onChange={(event) => setNote(event.target.value)}
+                aria-label="Lesson notes"
+                onChange={(event) => {
+                  setNote(event.target.value);
+                  void saveNote(workspaceId, event.target.value, lessonId);
+                }}
               />
             </div>
             <div className="mt-6">
@@ -170,22 +183,24 @@ export function WorkspacePage() {
           </aside>
         ) : (
           <aside className="panel flex items-start justify-center p-2">
-            <button className="btn" onClick={() => setLeftOpen(true)}>
+            <button className="btn" onClick={() => panels(true, rightOpen)}>
               Course
             </button>
           </aside>
         )}
 
         <section className="panel overflow-auto p-5">
-          <LessonContent
-            workspace={workspace}
-            lesson={found.lesson}
-            onActivity={setActivity}
-            onExplainSelection={(text) => {
-              setSelectedText(text);
-              setRightOpen(true);
-            }}
-          />
+          <PracticeContext.Provider value={register}>
+            <LessonContent
+              workspace={workspace}
+              lesson={found.lesson}
+              onActivity={setActivity}
+              onExplainSelection={(text) => {
+                setSelectedText(text);
+                setRightOpen(true);
+              }}
+            />
+          </PracticeContext.Provider>
           <label className="mt-6 flex items-center gap-2">
             <input
               type="checkbox"
@@ -193,11 +208,28 @@ export function WorkspacePage() {
               onChange={(event) => {
                 const next = event.target.checked;
                 setCompleted(next);
-                void setLessonCompleted(workspace.id, lessonId, next).then(load);
+                void setLessonCompleted(workspace.id, lessonId, next)
+                  .then(() => getProgress(workspaceId))
+                  .then(setProgressRows);
               }}
             />
             Mark lesson complete
           </label>
+          <nav className="mt-5 flex flex-wrap justify-between gap-2" aria-label="Lesson navigation">
+            {index > 0 && (
+              <Link className="btn" to={`/workspace/${workspaceId}/lesson/${lessons[index - 1].id}`}>
+                ← Previous
+              </Link>
+            )}
+            {lessons[index + 1] && (
+              <Link
+                className="btn btn-primary"
+                to={`/workspace/${workspaceId}/lesson/${lessons[index + 1].id}`}
+              >
+                Next lesson →
+              </Link>
+            )}
+          </nav>
         </section>
 
         <TutorPanel
@@ -206,11 +238,8 @@ export function WorkspacePage() {
           selectedText={selectedText}
           learnerActivity={activity}
           collapsed={!rightOpen}
-          onToggle={() => {
-            const next = !rightOpen;
-            setRightOpen(next);
-            void savePreferences({ theme: 'system', leftPanelOpen: leftOpen, rightPanelOpen: next });
-          }}
+          onPractice={(action) => practice.current?.(action)}
+          onToggle={() => panels(leftOpen, !rightOpen)}
         />
       </div>
     </main>
