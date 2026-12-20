@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Learning Lab</title>
+    <script>
+      // Project Pages are hosted at /learning-lab/. Convert path URLs into hash routes.
+      const segments = window.location.pathname.split('/').filter(Boolean);
+      const repo = segments[0] === 'learning-lab' ? 'learning-lab' : '';
+      const restSegments = segments.slice(repo ? 1 : 0).filter((segment) => segment !== '404.html' && segment !== 'index.html');
+      const rest = '/' + restSegments.join('/');
+      const prefix = repo ? '/' + repo + '/' : '/';
+      const hashPath = rest === '/' ? '/' : rest.replace(/\/$/, '');
+      window.location.replace(prefix + '#' + hashPath + window.location.search);
+    </script>
+  </head>
+  <body>
+    <p>Redirecting to Learning Lab…</p>
+  </body>
+</html>

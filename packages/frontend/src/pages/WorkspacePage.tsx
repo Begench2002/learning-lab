@@ -26,6 +26,7 @@ export function WorkspacePage() {
   const [completed, setCompleted] = useState(false);
   const [progressRows, setProgressRows] = useState<Awaited<ReturnType<typeof getProgress>>>([]);
   const [note, setNote] = useState('');
+  const [noteReady, setNoteReady] = useState(false);
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [selectedText, setSelectedText] = useState('');
@@ -40,8 +41,10 @@ export function WorkspacePage() {
     const rows = await getProgress(workspaceId);
     setProgressRows(rows);
     setCompleted(rows.some((row) => row.lessonId === lessonId && row.completed));
+    setNoteReady(false);
     const storedNote = await getNote(workspaceId, lessonId);
     setNote(storedNote?.body ?? '');
+    setNoteReady(true);
     const prefs = await getPreferences();
     setLeftOpen(prefs.leftPanelOpen);
     setRightOpen(prefs.rightPanelOpen);
@@ -50,6 +53,22 @@ export function WorkspacePage() {
   useEffect(() => {
     void load();
   }, [workspaceId, lessonId]);
+
+  useEffect(() => {
+    if (!noteReady || !workspace) return;
+    const timer = window.setTimeout(() => {
+      void saveNote(workspace.id, note, lessonId);
+    }, 250);
+    const flush = () => {
+      void saveNote(workspace.id, note, lessonId);
+    };
+    window.addEventListener('beforeunload', flush);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('beforeunload', flush);
+      flush();
+    };
+  }, [note, noteReady, workspace, lessonId]);
 
   const overall = useMemo(
     () => (workspace ? workspaceProgressPercent(workspace, progressRows) : 0),
@@ -124,7 +143,6 @@ export function WorkspacePage() {
                 className="textarea mt-2 min-h-32"
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
-                onBlur={() => void saveNote(workspace.id, note, lessonId)}
               />
             </div>
             <div className="mt-6">

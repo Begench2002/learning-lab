@@ -5,3 +5,5 @@ export * from './ids.js';
 export * from './progress.js';
 export * from './workspace-schema.js';
 export * from './samples/index.js';
+export * from './demo-workspace.js';
+export * from './offline-tutor.js';

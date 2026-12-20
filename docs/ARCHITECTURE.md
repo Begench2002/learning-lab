@@ -12,6 +12,8 @@ Learning Lab is a local-first learning application with a small server for resea
 
 The frontend is kept free of server secrets so it can later be packaged with Tauri. Persistence already lives in IndexedDB rather than a remote user database.
 
+GitHub Pages hosts only the static frontend. Hash routing avoids refresh 404s on a subpath such as `/learning-lab/`. If `/api` is unreachable, the client creates demo workspaces and answers tutor questions locally. Full-stack hosts run Fastify, which serves the same frontend and keeps `OPENAI_API_KEY` and `EXA_API_KEY` on the server.
+
 ## Runtime modules
 
 ### Frontend

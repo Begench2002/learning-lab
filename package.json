@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @learning-lab/backend\" \"npm run dev -w @learning-lab/frontend\"",
     "build": "npm run build -w @learning-lab/shared && npm run build -w @learning-lab/frontend && npm run build -w @learning-lab/backend",
+    "build:pages": "npm run build -w @learning-lab/shared && VITE_BASE_PATH=/learning-lab/ npm run build -w @learning-lab/frontend",
     "start": "npm run start -w @learning-lab/backend",
     "test": "npm run test -w @learning-lab/shared && npm run test -w @learning-lab/backend && npm run test -w @learning-lab/frontend",
     "typecheck": "npm run typecheck -w @learning-lab/shared && npm run typecheck -w @learning-lab/backend && npm run typecheck -w @learning-lab/frontend"

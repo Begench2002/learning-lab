@@ -40,12 +40,17 @@ export function MathGraph({ spec }: { spec: MathGraphSpec }) {
   const yMax = Math.max(...points.map((point) => point.y));
   const width = 560;
   const height = 280;
-  const pad = 36;
+  const padLeft = 78;
+  const padRight = 28;
+  const padTop = 24;
+  const padBottom = 42;
+  const plotWidth = width - padLeft - padRight;
+  const plotHeight = height - padTop - padBottom;
 
   const path = points
     .map((point, index) => {
-      const x = pad + ((point.x - spec.xMin) / (spec.xMax - spec.xMin)) * (width - pad * 2);
-      const y = height - pad - ((point.y - yMin) / (yMax - yMin || 1)) * (height - pad * 2);
+      const x = padLeft + ((point.x - spec.xMin) / (spec.xMax - spec.xMin)) * plotWidth;
+      const y = height - padBottom - ((point.y - yMin) / (yMax - yMin || 1)) * plotHeight;
       return `${index === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`;
     })
     .join(' ');
@@ -60,29 +65,29 @@ export function MathGraph({ spec }: { spec: MathGraphSpec }) {
       </div>
       <MathBlock latex={liveLatex} />
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full rounded-2xl" style={{ background: 'var(--bg-elevated)' }}>
-        <line x1={pad} y1={height - pad} x2={width - pad} y2={height - pad} stroke="var(--line)" />
-        <line x1={pad} y1={pad} x2={pad} y2={height - pad} stroke="var(--line)" />
+        <line x1={padLeft} y1={height - padBottom} x2={width - padRight} y2={height - padBottom} stroke="var(--line)" />
+        <line x1={padLeft} y1={padTop} x2={padLeft} y2={height - padBottom} stroke="var(--line)" />
         <path d={path} fill="none" stroke="var(--accent)" strokeWidth="3" />
         {[0, 0.5, 1].map((tick) => {
           const xValue = spec.xMin + (spec.xMax - spec.xMin) * tick;
           const yValue = yMin + (yMax - yMin) * tick;
-          const x = pad + tick * (width - pad * 2);
-          const y = height - pad - tick * (height - pad * 2);
+          const x = padLeft + tick * plotWidth;
+          const y = height - padBottom - tick * plotHeight;
           return (
             <g key={tick}>
-              <text x={x} y={height - pad + 14} textAnchor="middle" fill="var(--muted)" fontSize="11">
+              <text x={x} y={height - padBottom + 16} textAnchor="middle" fill="var(--muted)" fontSize="11">
                 {xValue.toFixed(0)}
               </text>
-              <text x={pad - 8} y={y + 4} textAnchor="end" fill="var(--muted)" fontSize="11">
+              <text x={padLeft - 10} y={y + 4} textAnchor="end" fill="var(--muted)" fontSize="11">
                 {yValue.toFixed(1)}
               </text>
             </g>
           );
         })}
-        <text x={width / 2} y={height - 8} textAnchor="middle" fill="var(--muted)" fontSize="12">
+        <text x={padLeft + plotWidth / 2} y={height - 10} textAnchor="middle" fill="var(--muted)" fontSize="12">
           {spec.xLabel}
         </text>
-        <text x={14} y={height / 2} textAnchor="middle" fill="var(--muted)" fontSize="12" transform={`rotate(-90 14 ${height / 2})`}>
+        <text x={18} y={padTop + plotHeight / 2} textAnchor="middle" fill="var(--muted)" fontSize="12" transform={`rotate(-90 18 ${padTop + plotHeight / 2})`}>
           {spec.yLabel}
         </text>
       </svg>

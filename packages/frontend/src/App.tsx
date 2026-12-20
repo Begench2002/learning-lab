@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppHeader } from './components/AppHeader';
 import { fetchHealth } from './lib/api';
 import { HomePage } from './pages/HomePage';
@@ -39,15 +39,16 @@ export function App() {
   }
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <div className="app-shell">
         <AppHeader theme={theme} onToggleTheme={() => void toggleTheme()} liveLabel={liveLabel} />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/workspace/:workspaceId" element={<RoadmapPage />} />
           <Route path="/workspace/:workspaceId/lesson/:lessonId" element={<WorkspacePage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
