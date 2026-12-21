@@ -221,6 +221,9 @@ export function Cse100() {
           </Link>
         ))}
       </nav>
+      <Link className="panel block p-4 mb-5" to="/cse100/bst">
+        C++ studio · Follow a tree search and debug it yourself →
+      </Link>
       <Lesson
         key={index}
         index={index}

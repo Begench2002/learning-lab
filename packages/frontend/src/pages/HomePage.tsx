@@ -61,7 +61,7 @@ export function HomePage() {
   async function start() {
     if (!canStart) return;
     if (!files.length && !links.trim() && !Object.values(personalization).some(Boolean) && /^(ucsd\s+)?cse\s*100$/i.test(topic.trim())) {
-      navigate('/cse100');
+      navigate('/cse100/bst');
       return;
     }
     setBusy(true);
@@ -111,7 +111,7 @@ export function HomePage() {
           onChange={(event) => setTopic(event.target.value)}
         />
         <div className="mt-3 flex flex-wrap gap-2">
-          <Link className="btn no-underline" to="/cse100">CSE 100 · Interactive labs →</Link>
+          <Link className="btn no-underline" to="/cse100/bst">CSE 100 · Code a tree search →</Link>
           {EXAMPLES.map((example) => (
             <button key={example} className="btn" onClick={() => setTopic(example)}>
               {example}
