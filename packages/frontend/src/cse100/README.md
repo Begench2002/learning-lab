@@ -26,3 +26,7 @@ One visit means inspecting one element or node. This is a teaching cost model, n
 2. Add heaps and balanced trees. Check both ordering and shape after a learner changes the tree.
 3. Build collision, trie and compression labs, then graph traversal and shortest paths. Use original project briefs and unseen transfer problems.
 4. When the target syllabus is released, map each lesson to its assigned readings, discussion and assessment. Keep historical practice separate. Confirm professor and quarter before publishing any date or grade weight.
+
+## Guided challenges
+
+The first activity on each route is learner-controlled. In search, the learner probes the midpoint of a hidden sorted deck, then chooses which half to keep. In access, letters represent memory addresses and the learner follows links in a scattered list. In trees, the learner sets the insertion order and tries to fit seven keys in three levels. Undo reverses one move, and Reset restarts the current puzzle. Solving reveals the transfer check. Its result is saved on this device using the original progress keys. The earlier automated traces remain available under “Watch a worked example”.

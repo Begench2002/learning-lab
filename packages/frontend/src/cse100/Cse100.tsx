@@ -1,3 +1,4 @@
+import { Challenge } from './Challenge';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { DrawingCanvas } from '../interactive/DrawingCanvas';
@@ -255,40 +256,47 @@ function Lesson({ index, complete }: { index: number; complete: () => void }) {
   const [choice, setChoice] = useState(-1);
   const [draw, setDraw] = useState(false);
   const right = choice === lab.answer;
+  const [solved, setSolved] = useState(false);
   return (
     <>
-      <h1>{lab.heading}</h1>
-      <p className="muted mb-6">{lab.intro}</p>
-      <div className="lab-columns">
+      <h1>{['Cut the search in half', 'Follow the pointers', 'Build a shorter tree'][index]}</h1>
+      <Challenge index={index} solved={() => setSolved(true)} />
+      {solved && (
+        <div className="lab-columns mt-4">
+          <section className="panel p-5">
+            <strong className="lab-label">CHECK YOUR UNDERSTANDING</strong>
+            <p className="my-4">{lab.task}</p>
+            {lab.choices.map((text, i) => (
+              <button
+                className="btn"
+                key={text}
+                aria-pressed={choice === i}
+                onClick={() => {
+                  setChoice(i);
+                  if (i === lab.answer) complete();
+                }}
+              >
+                {text}
+              </button>
+            ))}
+            {choice >= 0 && (
+              <p role="status" className="my-3">
+                {right ? 'Correct. ' + lab.why : 'Try again. ' + lab.hint}
+              </p>
+            )}
+            {right && (
+              <Link to={index < 2 ? '/cse100/' + labs[index + 1].slug : '/'}>
+                {index < 2 ? 'Next lab →' : 'Return to library →'}
+              </Link>
+            )}
+          </section>
+        </div>
+      )}
+      <details className="panel p-5 mt-4">
+        <summary>Watch a worked example</summary>
+        <p className="muted my-4">{lab.intro}</p>
         <Experiment index={index} />
-        <section className="panel p-5">
-          <strong className="lab-label">CHECK YOUR UNDERSTANDING</strong>
-          <p className="my-4">{lab.task}</p>
-          {lab.choices.map((text, i) => (
-            <button
-              className="btn"
-              key={text}
-              aria-pressed={choice === i}
-              onClick={() => {
-                setChoice(i);
-                if (i === lab.answer) complete();
-              }}
-            >
-              {text}
-            </button>
-          ))}
-          {choice >= 0 && (
-            <p role="status" className="my-3">
-              {right ? 'Correct. ' + lab.why : 'Try again. ' + lab.hint}
-            </p>
-          )}
-          {right && (
-            <Link to={index < 2 ? '/cse100/' + labs[index + 1].slug : '/'}>
-              {index < 2 ? 'Next lab →' : 'Return to library →'}
-            </Link>
-          )}
-        </section>
-      </div>
+      </details>
       <details className="panel p-5 mt-4">
         <summary>Trace the C++ code</summary>
         <pre className="mt-4 overflow-auto text-sm">{lab.code}</pre>
