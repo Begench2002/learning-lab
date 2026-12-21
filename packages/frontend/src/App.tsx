@@ -1,3 +1,4 @@
+import { BstLesson } from './cse100/bst/Lesson';
 import { Cse100 } from './cse100/Cse100';
 import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
@@ -44,6 +45,7 @@ export function App() {
       <div className="app-shell">
         <AppHeader theme={theme} onToggleTheme={() => void toggleTheme()} liveLabel={liveLabel} />
         <Routes>
+          <Route path="/cse100/bst" element={<BstLesson />} />
           <Route path="/cse100/:lab?" element={<Cse100 />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/workspace/:workspaceId" element={<RoadmapPage />} />
