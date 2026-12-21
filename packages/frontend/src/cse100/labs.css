@@ -1,0 +1,189 @@
+.cse {
+  max-width: 1110px;
+  margin: auto;
+  padding: 16px clamp(14px, 3vw, 32px) 80px;
+}
+.cse nav,
+.lab-columns,
+.trace-trees,
+.trace-controls {
+  display: grid;
+  gap: 14px;
+}
+.cse nav {
+  grid-template-columns: repeat(3, 1fr);
+  margin: 24px 0;
+  gap: 6px;
+}
+.cse nav a {
+  padding: 14px;
+  border-radius: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  background: var(--surface);
+}
+.cse nav a[aria-current],
+.cse button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.cse nav b {
+  margin-right: 6px;
+}
+.cse h1 {
+  font-size: clamp(29px, 4vw, 46px);
+  letter-spacing: -0.045em;
+  margin-bottom: 10px;
+  line-height: 1.12;
+}
+.cse > p {
+  max-width: 78ch;
+}
+.cse summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.lab-columns {
+  grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+  align-items: start;
+}
+.lab-columns .btn {
+  width: 100%;
+  margin: 0 0 9px;
+  text-align: left;
+}
+.lab-label {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.07em;
+}
+.trace-board {
+  background: radial-gradient(circle at 90% 0, #22365b, transparent 55%), #101930;
+  color: #fff;
+  padding: clamp(14px, 2vw, 26px);
+  border-radius: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.trace-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.trace-board select,
+.trace-controls button {
+  background: #273555;
+  color: white;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  cursor: pointer;
+  border: 1px solid #47577a;
+}
+.trace-board select {
+  margin-left: 6px;
+}
+.trace-row {
+  margin: 24px 0;
+  color: #86bcff;
+}
+.trace-row + .trace-row {
+  color: #69e4c3;
+}
+.trace-row strong {
+  color: white;
+  font-size: 16px;
+}
+.trace-cells {
+  display: flex;
+  margin: 12px 0;
+  gap: clamp(2px, 0.4vw, 6px);
+}
+.trace-cells span {
+  text-align: center;
+  border-radius: 6px;
+  flex: 1;
+  background: #263656;
+  font: bold clamp(11px, 1.6vw, 16px)/40px monospace;
+  position: relative;
+}
+.trace-cells.linked {
+  gap: 16px;
+}
+.linked span:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  left: 100%;
+  width: 16px;
+  color: white;
+}
+.trace-cells .visited {
+  background: #86bcff;
+  color: #101930;
+}
+.trace-row + .trace-row .visited {
+  background: #69e4c3;
+}
+.trace-cells [aria-current='true'] {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+.trace-caption,
+.trace-board p {
+  color: #c8d4ef;
+  font-size: 13px;
+}
+.trace-board p {
+  margin-top: 14px;
+}
+.trace-trees {
+  grid-template-columns: 1fr 1fr;
+}
+.trace-trees svg {
+  width: 100%;
+  margin: 12px auto;
+  max-width: 310px;
+}
+.trace-controls {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.trace-controls button:last-child {
+  background: #79edcb;
+  color: #0a2733;
+  font-weight: 700;
+}
+.trace-controls button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+@media (max-width: 850px) {
+  .lab-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cse nav a {
+    font-size: 14px;
+    padding: 9px;
+  }
+  .cse nav b {
+    display: block;
+  }
+}
+@media (max-width: 560px) {
+  .trace-trees {
+    display: block;
+  }
+  .trace-controls button {
+    padding: 0 3px;
+    font-size: 14px;
+  }
+  .trace-tools {
+    font-size: 12px;
+  }
+  .cse nav a {
+    font-size: 13px;
+    padding: 7px;
+  }
+}
