@@ -207,7 +207,10 @@ export function BstLesson() {
         <span>{complete.filter(Boolean).length} of 3 complete</span>
       </div>
       <div className="bst-head">
-        <h1>Binary search trees</h1>
+        <div>
+          <p className="bst-eyebrow">C++ studio</p>
+          <h1>Binary search trees</h1>
+        </div>
         <nav aria-label="Lesson steps">
           {steps.map((s, i) => (
             <button

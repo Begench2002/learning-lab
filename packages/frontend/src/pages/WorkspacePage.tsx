@@ -112,26 +112,33 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
       }}
     >
       <div className="tools">
-        <Link to={`/workspace/${workspace.id}`} className="btn no-underline">
-          ← Roadmap
-        </Link>
-        <ProvenanceBadge provenance={workspace.provenance} />
-        <span className="muted text-sm">
-          {index + 1} / {lessons.length} · {overall}% complete
-        </span>
+        <div className="tool-group">
+          <Link to={`/workspace/${workspace.id}`} className="btn no-underline">
+            ← Roadmap
+          </Link>
+          <ProvenanceBadge provenance={workspace.provenance} />
+          <span className="muted text-sm">
+            {index + 1} / {lessons.length} · {overall}% complete
+          </span>
+        </div>
         <span className="grow" />
-        <button className="btn" aria-expanded={leftOpen} onClick={() => panels(!leftOpen, rightOpen)}>
-          Outline &amp; notes
-        </button>
-        <button className="btn" aria-expanded={pad} onClick={() => setPad(!pad)}>
-          Scratchpad
-        </button>
-        <button className="btn" aria-expanded={rightOpen} onClick={() => panels(leftOpen, !rightOpen)}>
-          Ask tutor
-        </button>
-        <button className="btn" onClick={() => panels(!leftOpen && !rightOpen, !leftOpen && !rightOpen)}>
-          {!leftOpen && !rightOpen ? 'Show panels' : 'Focus mode'}
-        </button>
+        <div className="tool-group">
+          <button className="btn" aria-expanded={leftOpen} onClick={() => panels(!leftOpen, rightOpen)}>
+            Outline &amp; notes
+          </button>
+          <button className="btn" aria-expanded={pad} onClick={() => setPad(!pad)}>
+            Scratchpad
+          </button>
+          <button className="btn" aria-expanded={rightOpen} onClick={() => panels(leftOpen, !rightOpen)}>
+            Ask tutor
+          </button>
+          <button
+            className="btn focus-toggle"
+            onClick={() => panels(!leftOpen && !rightOpen, !leftOpen && !rightOpen)}
+          >
+            {!leftOpen && !rightOpen ? 'Show panels' : 'Focus mode'}
+          </button>
+        </div>
       </div>
       <div className={gridClass}>
         {leftOpen ? (
@@ -233,7 +240,7 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
               }}
             />
           </PracticeContext.Provider>
-          <label className="mt-6 flex items-center gap-2">
+          <label className="complete-row flex items-center gap-2">
             <input
               type="checkbox"
               checked={completed}
@@ -247,7 +254,7 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
             />
             Mark lesson complete
           </label>
-          <nav className="mt-5 flex flex-wrap justify-between gap-2" aria-label="Lesson navigation">
+          <nav className="lesson-nav flex flex-wrap justify-between gap-2" aria-label="Lesson navigation">
             {index > 0 && (
               <Link className="btn" to={`/workspace/${workspaceId}/lesson/${lessons[index - 1].id}`}>
                 ← Previous

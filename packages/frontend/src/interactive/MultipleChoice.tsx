@@ -44,7 +44,7 @@ export function MultipleChoice({
       <p className="text-lg">
         <RichText text={question.prompt} />
       </p>
-      <div className="space-y-2">
+      <div className="choice-list">
         {question.choices.map((choice, choiceIndex) => (
           <button
             key={choice}

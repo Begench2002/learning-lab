@@ -64,8 +64,8 @@ export function RoadmapPage() {
   }
 
   return (
-    <main className="roadmap mx-auto max-w-5xl px-5 pb-16">
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+    <main className="roadmap page">
+      <div className="roadmap-top">
         <Link to="/" className="btn no-underline">
           Home
         </Link>
@@ -74,8 +74,9 @@ export function RoadmapPage() {
           {progress}% complete · {lessonCount(workspace)} lessons
         </span>
       </div>
-      <h1 className="mt-4 text-4xl">{workspace.title}</h1>
-      <p className="muted mt-2 max-w-3xl">{workspace.summary}</p>
+      <p className="eyebrow">Roadmap</p>
+      <h1>{workspace.title}</h1>
+      <p className="muted max-w-3xl">{workspace.summary}</p>
       {workspace.personalization && Object.values(workspace.personalization).some(Boolean) && (
         <p className="muted mt-2 text-sm">
           Personalized for{' '}
@@ -132,15 +133,15 @@ export function RoadmapPage() {
           </Link>
         )}
       </div>
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-2xl">Learning path</h2>
+      <div className="section-head mt-7">
+        <h2>Learning path</h2>
         <button className="btn" aria-pressed={editing} onClick={() => setEditing(!editing)}>
           {editing ? 'Done editing' : 'Edit roadmap'}
         </button>
       </div>
 
       {!editing ? (
-        <div className="mt-4 space-y-3">
+        <div className="chapter-list">
           {workspace.chapters.map((chapter, i) => (
             <details
               className="panel p-4"
