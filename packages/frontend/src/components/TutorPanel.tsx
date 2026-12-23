@@ -113,9 +113,10 @@ export function TutorPanel({
   }
 
   return (
-    <aside className="panel flex min-h-[70vh] flex-col p-4">
+    <aside className="panel tutor-panel">
       <div className="flex items-center justify-between gap-2">
         <div>
+          <p className="eyebrow">Tutor</p>
           <h2 className="text-xl">AI tutor</h2>
           <p className="muted text-sm">
             {mode === 'live'
@@ -135,7 +136,10 @@ export function TutorPanel({
           </button>
         </div>
       )}
-      <div className="mt-3 flex-1 space-y-3 overflow-auto">
+      <div className="tutor-log">
+        {messages.length === 0 && (
+          <p className="tutor-empty">Ask about this lesson, or use Hint and Check answer after an exercise.</p>
+        )}
         {messages.map((message) => (
           <div
             key={message.id}
@@ -163,7 +167,7 @@ export function TutorPanel({
         </button>
       </div>
       <form
-        className="mt-3 flex gap-2"
+        className="tutor-compose"
         onSubmit={(event) => {
           event.preventDefault();
           void send(draft);
@@ -176,7 +180,7 @@ export function TutorPanel({
           placeholder="Ask about this lesson"
         />
         <button className="btn btn-primary" disabled={busy}>
-          Send
+          {busy ? 'Asking…' : 'Send'}
         </button>
       </form>
     </aside>

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 export function AppHeader({
   theme,
@@ -9,6 +9,10 @@ export function AppHeader({
   onToggleTheme: () => void;
   liveLabel: string;
 }) {
+  const { pathname } = useLocation();
+  const onHome = pathname === '/';
+  const onCse = pathname.startsWith('/cse100');
+
   return (
     <header className="masthead">
       <Link to="/" className="no-underline" style={{ color: 'var(--ink)' }}>
@@ -27,7 +31,15 @@ export function AppHeader({
         </svg>
         Learning Lab
       </Link>
-      <div className="flex items-center gap-2">
+      <div className="masthead-actions">
+        <nav className="masthead-nav" aria-label="Primary">
+          <Link to="/" aria-current={onHome ? 'page' : undefined}>
+            Library
+          </Link>
+          <Link to="/cse100/search" aria-current={onCse ? 'page' : undefined}>
+            CSE 100
+          </Link>
+        </nav>
         <span className="muted text-sm hidden sm:inline">{liveLabel}</span>
         <button className="btn" onClick={onToggleTheme}>
           {theme === 'dark' ? 'Light mode' : 'Dark mode'}

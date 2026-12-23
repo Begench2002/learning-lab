@@ -98,31 +98,45 @@ export function HomePage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-5 pb-16">
+    <main className="page">
       <section className="composer">
         <Signal />
+        <p className="eyebrow">Start a workspace</p>
         <h1>What do you want to learn?</h1>
-        <p className="muted mt-3">Pick a topic or bring your own material. Learn at your own pace.</p>
+        <p className="muted">Pick a topic or bring your own material. Learn at your own pace.</p>
         <textarea
           aria-label="Learning goal"
-          className="textarea mt-5 min-h-28"
+          className="textarea goal"
           placeholder="Teach me computer architecture from scratch"
           value={topic}
           onChange={(event) => setTopic(event.target.value)}
         />
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link className="btn no-underline" to="/cse100/bst">CSE 100 · Code a tree search →</Link>
+        <div className="start-row">
+          <button className="btn btn-primary" disabled={!canStart || busy} onClick={() => void start()}>
+            {busy ? 'Preparing workspace…' : 'Start learning'}
+          </button>
+          {error && <span style={{ color: 'var(--warn)' }}>{error}</span>}
+        </div>
+        <p className="chip-label">Or try an example</p>
+        <div className="topic-chips">
+          <Link className="btn no-underline" to="/cse100/bst">
+            CSE 100 · Code a tree search →
+          </Link>
           {EXAMPLES.map((example) => (
             <button key={example} className="btn" onClick={() => setTopic(example)}>
               {example}
             </button>
           ))}
         </div>
-        <button className="btn btn-ghost mt-4 px-0" onClick={() => setPersonalizationOpen((value) => !value)}>
+        <button
+          className="btn btn-ghost setup-toggle"
+          aria-expanded={personalizationOpen}
+          onClick={() => setPersonalizationOpen((value) => !value)}
+        >
           {personalizationOpen ? 'Hide optional personalization' : '＋ Add materials or personalize'}
         </button>
         {personalizationOpen && (
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="setup-grid">
             {(
               [
                 ['university', 'University'],
@@ -133,10 +147,10 @@ export function HomePage() {
                 ['studyTime', 'Available study time'],
               ] as const
             ).map(([key, label]) => (
-              <label key={key} className="text-sm">
+              <label key={key} className="field">
                 {label}
                 <input
-                  className="input mt-1"
+                  className="input"
                   placeholder={label}
                   value={personalization[key] ?? ''}
                   onChange={(event) =>
@@ -145,69 +159,92 @@ export function HomePage() {
                 />
               </label>
             ))}
-            <label className="text-sm sm:col-span-2">
+            <label className="field span-2">
               Learning objectives
               <textarea
-                className="textarea mt-1 min-h-20"
+                className="textarea min-h-20"
                 value={personalization.learningObjectives ?? ''}
                 onChange={(event) =>
                   setPersonalization((current) => ({ ...current, learningObjectives: event.target.value }))
                 }
               />
             </label>
-            <label className="text-sm sm:col-span-2">
+            <label className="field span-2">
               Website links, one per line
               <textarea
-                className="textarea mt-1 min-h-20"
+                className="textarea min-h-20"
                 value={links}
                 onChange={(event) => setLinks(event.target.value)}
               />
             </label>
-            <label className="text-sm sm:col-span-2">
-              Attach PDFs, slides, syllabuses, homework, textbooks, or notes
+            <label className="field span-2">
+              Attach notes or course files
               <input
-                className="mt-2 block"
+                className="mt-1 block"
                 type="file"
                 multiple
                 onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
               />
             </label>
-            {files.length > 0 && (
-              <p className="muted text-sm sm:col-span-2">{files.map((file) => file.name).join(', ')}</p>
-            )}
+            <p className="setup-note span-2">
+              Text and Markdown files are read into the workspace. PDFs, slides, and other files are stored
+              on this device, but their text is not extracted.
+            </p>
+            {files.length > 0 && <p className="setup-note span-2">{files.map((file) => file.name).join(', ')}</p>}
           </div>
         )}
-        <div className="mt-5 flex items-center gap-3">
-          <button className="btn btn-primary" disabled={!canStart || busy} onClick={() => void start()}>
-            {busy ? 'Preparing workspace…' : 'Start learning'}
-          </button>
-          {error && <span style={{ color: 'var(--warn)' }}>{error}</span>}
-        </div>
+        <p className="home-note">
+          If live research is unavailable, a new topic becomes a labeled demo workspace. Sample courses stay
+          available either way.
+        </p>
       </section>
 
-      <section className="mt-10">
-        <h2 className="text-2xl">Your workspaces</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <section className="library">
+        <div className="section-head">
+          <div>
+            <h2>Your workspaces</h2>
+            <p className="muted">Progress, notes, and drawings stay in this browser.</p>
+          </div>
+        </div>
+        <div className="course-grid">
           {workspaces.map((workspace, index) => (
-            <Link
-              key={workspace.id}
-              to={`/workspace/${workspace.id}`}
-              className="panel course-tile block p-5 no-underline"
-              style={{ color: 'var(--ink)' }}
-            >
-              <div className="flex items-center justify-between gap-3">
+            <Link key={workspace.id} to={`/workspace/${workspace.id}`} className="panel course-tile">
+              <div className="course-cover">
                 <Signal variant={index} />
-                <ProvenanceBadge provenance={workspace.provenance} />
-                <span className="muted text-sm">{progressMap[workspace.id] ?? 0}% complete</span>
               </div>
-              <h3 className="mt-3 text-2xl">{workspace.title}</h3>
-              <p className="muted mt-2">{workspace.summary}</p>
-              <div className="muted mt-4 flex flex-wrap gap-4 text-sm">
-                <span>{lessonCount(workspace)} lessons</span>
-                <span>Open roadmap →</span>
+              <div className="course-body">
+                <div className="course-meta">
+                  <ProvenanceBadge provenance={workspace.provenance} />
+                  <span className="muted text-sm">{progressMap[workspace.id] ?? 0}% complete</span>
+                </div>
+                <h3>{workspace.title}</h3>
+                <p className="muted">{workspace.summary}</p>
+                <div className="course-foot">
+                  <span>{lessonCount(workspace)} lessons</span>
+                  <span>Open roadmap →</span>
+                </div>
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      <section className="panel study-path">
+        <div>
+          <p className="eyebrow">Independent study</p>
+          <h2>CSE 100 labs</h2>
+          <p className="muted">
+            Guided search, linked-list, and tree challenges, plus a C++ studio for binary search tree lookup.
+            These activities are original practice, not an official course offering.
+          </p>
+        </div>
+        <div className="study-actions">
+          <Link className="btn btn-primary no-underline" to="/cse100/search">
+            Open the labs
+          </Link>
+          <Link className="btn no-underline" to="/cse100/bst">
+            Open the C++ studio
+          </Link>
         </div>
       </section>
     </main>

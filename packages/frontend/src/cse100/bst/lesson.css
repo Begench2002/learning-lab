@@ -1,7 +1,7 @@
 .bst {
-  --violet: #5145cd;
-  --lilac: #efedff;
-  --bright: #5545d6;
+  --violet: #1d4ed8;
+  --lilac: #e7efff;
+  --bright: #1d4ed8;
   --mint: #087a5d;
   --soft: #eff8f6;
   --graph: #f5f6fc;
@@ -19,8 +19,8 @@
   line-height: 1.55;
 }
 .dark .bst {
-  --violet: #bcb7ff;
-  --lilac: #312961;
+  --violet: #8eb0ff;
+  --lilac: #22345c;
   --mint: #77e9c0;
   --soft: #143e3b;
   --graph: #151c30;
@@ -597,7 +597,7 @@
     box-shadow: 0 0 0 3px #756aff30;
   }
   .bst .bst-primary:enabled:hover {
-    background: #4336b4;
+    background: #1a43b8;
   }
 }
 @media (min-width: 901px) {

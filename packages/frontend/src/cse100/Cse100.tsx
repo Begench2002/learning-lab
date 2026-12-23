@@ -207,9 +207,11 @@ export function Cse100() {
   }, [index]);
   return (
     <main className="cse">
-      <div className="trace-tools">
+      <div className="cse-top">
         <Link to="/">← Library</Link>
-        <span>CSE 100 &nbsp; / &nbsp; {passed.filter(Boolean).length} of 3 checks passed</span>
+        <span>
+          CSE 100 · {passed.filter(Boolean).length} of 3 checks passed
+        </span>
       </div>
       <nav aria-label="CSE 100 labs">
         {labs.map((item, i) => (
@@ -218,12 +220,17 @@ export function Cse100() {
             to={'/cse100/' + item.slug}
             aria-current={i === index ? 'page' : undefined}
           >
-            <b>{passed[i] ? '✓' : '0' + (i + 1)}</b> {item.name}
+            <b>{passed[i] ? '✓' : '0' + (i + 1)}</b>
+            <span>{item.name}</span>
           </Link>
         ))}
       </nav>
-      <Link className="panel block p-4 mb-5" to="/cse100/bst">
-        C++ studio · Follow a tree search and debug it yourself →
+      <Link className="panel cse-studio" to="/cse100/bst">
+        <span>
+          <strong>C++ studio</strong>
+          Follow a tree search and debug it yourself
+        </span>
+        <span aria-hidden="true">→</span>
       </Link>
       <Lesson
         key={index}
@@ -262,7 +269,9 @@ function Lesson({ index, complete }: { index: number; complete: () => void }) {
   const [solved, setSolved] = useState(false);
   return (
     <>
+      <p className="eyebrow">Guided challenge</p>
       <h1>{['Cut the search in half', 'Follow the pointers', 'Build a shorter tree'][index]}</h1>
+      <p className="cse-lead">{lab.intro}</p>
       <Challenge index={index} solved={() => setSolved(true)} />
       {solved && (
         <div className="lab-columns mt-4">
