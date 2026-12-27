@@ -61,6 +61,40 @@ function Snippet({
             <br /> &nbsp; dist[v] = next;
           </>
         )}
+        {topic === 'avl' && (
+          <>
+            if (bf &lt; -1)
+            <br /> &nbsp; return childBf &gt; 0
+            <br /> &nbsp;&nbsp;&nbsp; ? {field(0)}
+            <br /> &nbsp;&nbsp;&nbsp; : {field(1)};
+          </>
+        )}
+        {topic === 'huffman' && (
+          <>
+            bool operator()(Node* a, Node* b) {'{'}
+            <br /> &nbsp; return a-&gt;count {field(0)} b-&gt;count;
+            <br />
+            {'}'}
+            <br />
+            int w = left-&gt;count {field(1)} right-&gt;count;
+          </>
+        )}
+        {topic === 'unionfind' && (
+          <>
+            return parent[x] = {field(0)};<br />
+            if (parent[ra] {field(1)} parent[rb])
+            <br /> &nbsp; std::swap(ra, rb);
+          </>
+        )}
+        {topic === 'heap' && (
+          <>
+            if (right &lt; n &amp;&amp; heap[right] {field(0)} heap[left])
+            <br /> &nbsp; small = right;
+            <br />
+            if (heap[small] {field(1)} heap[i])
+            <br /> &nbsp; std::swap(heap[i], heap[small]);
+          </>
+        )}
       </div>
       <p className="ps-note">Local simulation of these choices only. No C++ compiler.</p>
     </>
@@ -433,6 +467,34 @@ export function Practice() {
                 <>
                   <rect x="2" y="5" width="20" height="14" rx="2" />
                   <path d="M9 5v14m6-14v14" />
+                </>
+              ) : topic === 'avl' ? (
+                <>
+                  <path d="M12 5 6 12m6-7 6 7M6 12l-2 7m14-7 2 7M8 8a6 6 0 0 1 8 0" />
+                  <circle cx="12" cy="5" r="2.6" />
+                  <circle cx="6" cy="12" r="2.6" />
+                  <circle cx="18" cy="12" r="2.6" />
+                </>
+              ) : topic === 'huffman' ? (
+                <>
+                  <path d="M12 5 7 12m5-7 5 12M7 12l-3 7m3-7 3 7" />
+                  <circle cx="12" cy="5" r="2.5" />
+                  <circle cx="7" cy="12" r="2.5" />
+                  <rect x="15" y="15" width="5" height="5" rx="1" />
+                </>
+              ) : topic === 'unionfind' ? (
+                <>
+                  <path d="M6 17V9m0 0-2 2m2-2 2 2M18 17l-5-7m0 0h3m-3 0v3" />
+                  <circle cx="6" cy="6" r="2.6" />
+                  <circle cx="18" cy="18" r="2.6" />
+                  <circle cx="6" cy="18" r="2.6" />
+                </>
+              ) : topic === 'heap' ? (
+                <>
+                  <path d="M12 5 6 13m6-8 6 8M3 19h18" />
+                  <circle cx="12" cy="5" r="2.6" />
+                  <circle cx="6" cy="13" r="2.6" />
+                  <circle cx="18" cy="13" r="2.6" />
                 </>
               ) : (
                 <>

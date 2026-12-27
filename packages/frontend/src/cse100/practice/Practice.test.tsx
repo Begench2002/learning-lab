@@ -86,4 +86,55 @@ describe('guided and independent practice', () => {
     await click(/Next move/);
     expect(screen.getByRole('heading', { name: /slot 0/ })).toBeVisible();
   });
+
+  it('walks through AVL rotations, Huffman coding, Union-Find, and Binary heap sessions', async () => {
+    const { click, user } = start();
+
+    // 1. AVL rotations: Quiz -> Trace -> Rebalance -> C++ repair
+    await click('AVL rotations');
+    await click(/Node 40/);
+    await click(/Start the trace/);
+    await click('Choose node 30');
+    await click(/Next move/);
+    await click('Choose node 20');
+    await click(/Next move/);
+    await click('Right rotate');
+    expect(screen.getByText(/Balanced \(LL fixed\)/)).toBeVisible();
+    await click(/Try the C\+\+ repair/);
+    await user.selectOptions(screen.getByRole('combobox', { name: /bent LR/ }), '1');
+    await user.selectOptions(screen.getByRole('combobox', { name: /straight LL/ }), '1');
+    await click('Test my choices');
+    expect(screen.getByRole('button', { name: /Start a solo check/ })).toBeEnabled();
+
+    // 2. Huffman coding: Quiz -> First merge
+    await click('Huffman coding');
+    await click(/Symbol A/);
+    await click(/Start the trace/);
+    await click(/C:3 \+ D:2|D:2 \+ C:3/);
+    expect(screen.getByRole('status', { name: 'Practice feedback' })).toHaveTextContent(/weight 5/);
+
+    // 3. Union-Find: Quiz -> Union -> Path compression
+    await click('Union-Find');
+    await click(/Size 3/);
+    await click(/Start the trace/);
+    await click(/^0$/);
+    await click(/Next move/);
+    await click(/^3$/);
+    await click(/Next move/);
+    await click(/^0$/);
+    expect(screen.getByText(/points directly to root 0/)).toBeVisible();
+
+    // 4. Binary heap: Quiz -> Sift down via tree click -> C++ repair
+    await click('Binary heap');
+    await click(/Indices 3 and 4/);
+    await click(/Start the trace/);
+    await click(/Swap with right child 8/);
+    await click(/Next move/);
+    await click(/Swap with left child 11/);
+    await click(/Try the C\+\+ repair/);
+    await user.selectOptions(screen.getByRole('combobox', { name: /Pick smaller child/ }), '1');
+    await user.selectOptions(screen.getByRole('combobox', { name: /Swap with parent/ }), '1');
+    await click('Test my choices');
+    expect(screen.getByRole('button', { name: /Start a solo check/ })).toBeEnabled();
+  });
 });

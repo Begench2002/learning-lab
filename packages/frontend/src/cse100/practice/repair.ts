@@ -54,6 +54,62 @@ export const repairs: Record<Topic, Repair> = {
       'Add dist[u] and w, then update only if the result is less than dist[v].',
     ],
   },
+  avl: {
+    title: 'Fix the AVL rebalance branch',
+    prompt:
+      'Node p is left-heavy (bf < -1). Use its left child’s balance factor childBf to pick a single or double rotation.',
+    fields: [
+      { label: 'When childBf > 0 (bent LR)', options: ['rightRotate(p)', 'leftRightRotate(p)'] },
+      { label: 'When childBf <= 0 (straight LL)', options: ['leftRotate(p)', 'rightRotate(p)'] },
+    ],
+    hints: [
+      'If p is left-heavy (bf = -2) and p->left is right-heavy (childBf = +1), the path bends.',
+      'A straight LL line needs one right rotation; a bent LR path needs left-right.',
+      'Choose leftRightRotate(p) when childBf > 0 and rightRotate(p) otherwise.',
+    ],
+  },
+  huffman: {
+    title: 'Fix the Huffman min-heap and merge',
+    prompt:
+      'std::priority_queue puts the “largest” item on top by default. Fix the comparator for smallest frequency first and the merged node weight.',
+    fields: [
+      { label: 'Priority queue comparator', options: ['<', '>'] },
+      { label: 'Merged weight operator', options: ['-', '+'] },
+    ],
+    hints: [
+      'In C++ std::priority_queue, returning true means a has lower priority than b.',
+      'Use > so smaller counts rise to the top, and add both children’s counts.',
+      'Return a->count > b->count and compute left->count + right->count.',
+    ],
+  },
+  unionfind: {
+    title: 'Fix path compression and union-by-size',
+    prompt:
+      'parent[root] stores −size. Repair find(x) to compress the path and swap(ra, rb) so ra always holds the larger tree.',
+    fields: [
+      { label: 'Compressed parent assignment', options: ['parent[x]', 'find(parent[x])'] },
+      { label: 'Swap condition for larger tree in ra', options: ['<', '>'] },
+    ],
+    hints: [
+      'What should parent[x] be set to on the way back from recursion?',
+      'A larger tree has a more negative value (e.g., -3 < -1). Swap when ra is less negative than rb.',
+      'Assign parent[x] = find(parent[x]) and swap when parent[ra] > parent[rb].',
+    ],
+  },
+  heap: {
+    title: 'Fix min-heap sift-down',
+    prompt:
+      'Compare left and right children to find the smaller child, then swap down only if it violates the min-heap invariant.',
+    fields: [
+      { label: 'Pick smaller child', options: ['>', '<'] },
+      { label: 'Swap with parent', options: ['>', '<'] },
+    ],
+    hints: [
+      'In a min-heap, which child should move up if both are smaller than heap[i]?',
+      'Choose right when heap[right] < heap[left], then swap when heap[small] < heap[i].',
+      'Use < in both comparisons for a min-heap.',
+    ],
+  },
 };
 
 // Simulate the selected operations, including wrong turns. No learner text runs as code.
@@ -93,6 +149,92 @@ function simulate(task: Exercise, [a, b]: Edits): string[] {
         if (cells[i] === '×' && a === 0)
           return `Find ${key}. You stopped on a deletion at ${i}. Continue to ${(i + 1) % m}.`;
         i = b === 1 ? (i + 1) % m : i + 1;
+      }
+      return '';
+    });
+  }
+  if (task.topic === 'avl') {
+    const cases: Array<[number, string, string]> = [
+      [1, 'leftRightRotate(p)', 'LR (bf = -2, childBf = +1)'],
+      [0, 'rightRotate(p)', 'LL (bf = -2, childBf = 0)'],
+      [-1, 'rightRotate(p)', 'LL (bf = -2, childBf = -1)'],
+    ];
+    return cases.map(([childBf, expected, desc]) => {
+      const chosen =
+        childBf > 0
+          ? ['rightRotate(p)', 'leftRightRotate(p)'][a]
+          : ['leftRotate(p)', 'rightRotate(p)'][b];
+      return chosen === expected
+        ? ''
+        : `Case ${desc}. Your branch called ${chosen}, which leaves the tree unbalanced. Expected ${expected}.`;
+    });
+  }
+  if (task.topic === 'huffman') {
+    const pairs: Array<[number, number]> = [
+      [2, 5],
+      [3, 9],
+      [4, 6],
+      [1, 7],
+    ];
+    return pairs.map(([low, high]) => {
+      // std::priority_queue pops the element that is NEVER "less" under comp(a, b)
+      // If comp(low, high) is true, priority_queue puts high on top (wrong for min-heap).
+      const compLowHigh = a === 0 ? low < high : low > high;
+      if (compLowHigh) {
+        return `Counts ${low} and ${high}. Your comparator put ${high} ahead of ${low} in std::priority_queue; min-heap needs a->count > b->count.`;
+      }
+      const sum = b === 0 ? low - high : low + high;
+      if (sum !== low + high) {
+        return `Merging ${low} and ${high} produced weight ${sum}. Expected ${low + high}.`;
+      }
+      return '';
+    });
+  }
+  if (task.topic === 'unionfind') {
+    const tests: Array<{ p: number[]; x: number; raSize: number; rbSize: number }> = [
+      { p: [-3, 0, 1], x: 2, raSize: 1, rbSize: 3 },
+      { p: [-4, 0, 1, 2], x: 3, raSize: 2, rbSize: 5 },
+      { p: [-3, 0, 1], x: 2, raSize: 4, rbSize: 2 },
+    ];
+    return tests.map(({ p, x, raSize, rbSize }) => {
+      // Simulate find(x)
+      const arr = [...p];
+      const find = (node: number): number => {
+        if (arr[node] < 0) return node;
+        const next = a === 0 ? arr[node] : find(arr[node]);
+        arr[node] = next;
+        return a === 0 ? find(arr[node]) : next;
+      };
+      const root = find(x);
+      if (arr[x] !== root) {
+        return `After find(${x}), parent[${x}] stayed ${arr[x]} instead of compressing directly to root ${root}.`;
+      }
+      // Simulate union-by-size swap
+      let ra = -raSize,
+        rb = -rbSize;
+      const shouldSwap = b === 0 ? ra < rb : ra > rb;
+      if (shouldSwap) [ra, rb] = [rb, ra];
+      if (-ra < -rb) {
+        return `Sizes ${raSize} (parent ${-raSize}) and ${rbSize} (parent ${-rbSize}). Your condition kept the smaller tree (-${-ra}) as parent instead of -${-rb}.`;
+      }
+      return '';
+    });
+  }
+  if (task.topic === 'heap') {
+    const cases: Array<[number, number, number]> = [
+      [24, 14, 8], // right smaller
+      [25, 7, 15], // left smaller
+      [6, 12, 18], // already valid
+      [15, 20, 10], // right smaller, left > parent
+    ];
+    return cases.map(([parentVal, leftVal, rightVal]) => {
+      let smallVal = leftVal;
+      if (a === 0 ? rightVal > leftVal : rightVal < leftVal) smallVal = rightVal;
+      const didSwap = b === 0 ? smallVal > parentVal : smallVal < parentVal;
+      const expectedMinChild = Math.min(leftVal, rightVal);
+      const expectedSwap = expectedMinChild < parentVal;
+      if (didSwap !== expectedSwap || (didSwap && smallVal !== expectedMinChild)) {
+        return `Parent ${parentVal} with children (${leftVal}, ${rightVal}). Your code ${didSwap ? `swapped with ${smallVal}` : 'stopped'}. Min-heap should ${expectedSwap ? `swap with ${expectedMinChild}` : 'stop'}.`;
       }
       return '';
     });

@@ -1,3 +1,4 @@
+import { AvlScene, HeapScene, HuffmanScene, UnionFindScene } from './AdvancedScenes';
 import { stops, type Exercise } from './model';
 
 type Point = [number, number];
@@ -34,6 +35,62 @@ interface SceneProps {
 }
 
 export function Scene({ task, stage, step, done, round, onPick }: SceneProps) {
+  if (task.topic === 'avl') {
+    return (
+      <AvlScene
+        task={task}
+        stage={stage}
+        step={step}
+        done={done}
+        round={round}
+        goal={task.goal}
+        description={task.description}
+        onPick={onPick}
+      />
+    );
+  }
+  if (task.topic === 'huffman') {
+    return (
+      <HuffmanScene
+        task={task}
+        stage={stage}
+        step={step}
+        done={done}
+        round={round}
+        goal={task.goal}
+        description={task.description}
+        onPick={onPick}
+      />
+    );
+  }
+  if (task.topic === 'unionfind') {
+    return (
+      <UnionFindScene
+        task={task}
+        stage={stage}
+        step={step}
+        done={done}
+        round={round}
+        goal={task.goal}
+        description={task.description}
+        onPick={onPick}
+      />
+    );
+  }
+  if (task.topic === 'heap') {
+    return (
+      <HeapScene
+        task={task}
+        stage={stage}
+        step={step}
+        done={done}
+        round={round}
+        goal={task.goal}
+        description={task.description}
+        onPick={onPick}
+      />
+    );
+  }
   const tracing = stage === 1;
   const graded = stage === 3 && done;
   const current = tracing ? task.steps[step] : undefined;
