@@ -1,30 +1,78 @@
 import { BstLesson } from './cse100/bst/Lesson';
 import { Cse100 } from './cse100/Cse100';
-import { useEffect, useState } from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppHeader } from './components/AppHeader';
 import { fetchHealth } from './lib/api';
 import { HomePage } from './pages/HomePage';
 import { RoadmapPage } from './pages/RoadmapPage';
 import { WorkspacePage } from './pages/WorkspacePage';
-import { getPreferences, savePreferences, seedSampleWorkspaces } from './storage/db';
+import { getPreferences, savePreferences } from './storage/db';
 
 function resolveTheme(preference: 'light' | 'dark' | 'system'): 'light' | 'dark' {
   if (preference === 'light' || preference === 'dark') return preference;
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+// A reload can interrupt an IndexedDB transaction. Hold only the in-flight
+// theme choice in this tab until the preferences store has committed it.
+const pendingThemeKey = 'learning-lab:pending-theme';
+function pendingTheme() {
+  try {
+    const value = sessionStorage.getItem(pendingThemeKey);
+    return value === 'light' || value === 'dark' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (window.scrollY) window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const changedTheme = useRef(false);
+  const [themeError, setThemeError] = useState(false);
   const [liveLabel, setLiveLabel] = useState('Checking tutor mode…');
 
+  function changeTheme(next: 'light' | 'dark') {
+    changedTheme.current = true;
+    setTheme(next);
+    try {
+      sessionStorage.setItem(pendingThemeKey, next);
+    } catch {
+      // IndexedDB may be available even if session storage is disabled.
+    }
+    void savePreferences({ theme: next })
+      .then(() => {
+        setThemeError(false);
+        if (pendingTheme() === next) sessionStorage.removeItem(pendingThemeKey);
+      })
+      .catch(() => setThemeError(true));
+  }
+
   useEffect(() => {
-    void seedSampleWorkspaces();
-    getPreferences().then((prefs) => {
-      const resolved = resolveTheme(prefs.theme);
-      setTheme(resolved);
-      document.documentElement.classList.toggle('dark', resolved === 'dark');
-    });
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
+
+  useEffect(() => {
+    const pending = pendingTheme();
+    if (pending && !changedTheme.current) {
+      changeTheme(pending);
+    } else {
+      getPreferences()
+        .then((prefs) => {
+          if (!changedTheme.current) setTheme(resolveTheme(prefs.theme));
+        })
+        .catch(() => {
+          if (!changedTheme.current) setTheme(resolveTheme('system'));
+        });
+    }
     fetchHealth()
       .then((health) => {
         setLiveLabel(health.liveAi && health.liveSearch ? 'Live AI ready' : 'Sample and offline mode');
@@ -32,18 +80,20 @@ export function App() {
       .catch(() => setLiveLabel('Backend unavailable — local samples still work'));
   }, []);
 
-  async function toggleTheme() {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    document.documentElement.classList.toggle('dark', next === 'dark');
-    const prefs = await getPreferences();
-    await savePreferences({ ...prefs, theme: next });
-  }
-
   return (
     <HashRouter>
+      <ScrollToTop />
       <div className="app-shell">
-        <AppHeader theme={theme} onToggleTheme={() => void toggleTheme()} liveLabel={liveLabel} />
+        <AppHeader
+          theme={theme}
+          onToggleTheme={() => changeTheme(theme === 'dark' ? 'light' : 'dark')}
+          liveLabel={liveLabel}
+        />
+        {themeError && (
+          <p className="text-center" role="alert">
+            Theme changed for this visit only.
+          </p>
+        )}
         <Routes>
           <Route path="/cse100/bst" element={<BstLesson />} />
           <Route path="/cse100/:lab?" element={<Cse100 />} />

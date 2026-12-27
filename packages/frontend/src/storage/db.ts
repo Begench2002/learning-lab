@@ -39,6 +39,10 @@ export function getDb() {
         db.createObjectStore('preferences');
         db.createObjectStore('files', { keyPath: 'id' });
       },
+    }).catch((error) => {
+      // A transient IndexedDB failure must not poison later attempts to open the library.
+      dbPromise = null;
+      throw error;
     });
   }
   return dbPromise;
@@ -83,9 +87,12 @@ export async function deleteWorkspace(id: string): Promise<void> {
   await db.delete('workspaces', id);
 }
 
+export async function listProgress(): Promise<LessonProgress[]> {
+  return (await getDb()).getAll('progress');
+}
+
 export async function getProgress(workspaceId: string): Promise<LessonProgress[]> {
-  const db = await getDb();
-  const all = await db.getAll('progress');
+  const all = await listProgress();
   return all.filter((item) => item.workspaceId === workspaceId);
 }
 
@@ -137,7 +144,10 @@ export async function saveDrawing(record: DrawingRecord): Promise<void> {
   await db.put('drawings', record);
 }
 
-export async function getTutorThread(workspaceId: string, lessonId: string): Promise<TutorThread | undefined> {
+export async function getTutorThread(
+  workspaceId: string,
+  lessonId: string,
+): Promise<TutorThread | undefined> {
   const db = await getDb();
   return db.get('tutor', `${workspaceId}:${lessonId}`);
 }
@@ -147,10 +157,7 @@ export async function saveTutorThread(thread: TutorThread): Promise<void> {
   await db.put('tutor', thread);
 }
 
-export async function getMastery(
-  workspaceId: string,
-  componentId: string,
-): Promise<FlashcardMastery[]> {
+export async function getMastery(workspaceId: string, componentId: string): Promise<FlashcardMastery[]> {
   const db = await getDb();
   const all = await db.getAll('mastery');
   return all.filter((item) => item.workspaceId === workspaceId && item.componentId === componentId);
@@ -164,20 +171,24 @@ export async function saveMastery(record: FlashcardMastery): Promise<void> {
   });
 }
 
+const defaultPreferences: AppPreferences = {
+  theme: 'system',
+  leftPanelOpen: true,
+  rightPanelOpen: false,
+};
+
 export async function getPreferences(): Promise<AppPreferences> {
   const db = await getDb();
-  return (
-    (await db.get('preferences', 'app')) ?? {
-      theme: 'system',
-      leftPanelOpen: true,
-      rightPanelOpen: false,
-    }
-  );
+  return (await db.get('preferences', 'app')) ?? defaultPreferences;
 }
 
-export async function savePreferences(preferences: AppPreferences): Promise<void> {
+// Changing a panel and changing theme can happen together. Merge in one transaction.
+export async function savePreferences(changes: Partial<AppPreferences>): Promise<void> {
   const db = await getDb();
-  await db.put('preferences', preferences, 'app');
+  const tx = db.transaction('preferences', 'readwrite');
+  const current = (await tx.store.get('app')) ?? defaultPreferences;
+  await tx.store.put({ ...current, ...changes }, 'app');
+  await tx.done;
 }
 
 export async function saveUploadedFile(workspaceId: string, file: File): Promise<string> {

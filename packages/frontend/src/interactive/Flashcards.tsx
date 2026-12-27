@@ -49,21 +49,32 @@ export function Flashcards({
           {masteredCount}/{spec.cards.length} mastered
         </div>
       </div>
-      <div className={`flashcard ${flipped ? 'flipped' : ''}`} onClick={() => setFlipped((value) => !value)}>
-        <div className="flashcard-inner">
-          <div className="flashcard-face">
-            <div className="deva text-5xl">{card.script || card.front}</div>
-            {card.transliteration && <div className="muted mt-3">{card.transliteration}</div>}
-          </div>
-          <div className="flashcard-face flashcard-back">
-            <div className="text-2xl text-center">{card.meaning}</div>
-            {card.pronunciation && <div className="muted mt-3 text-center">{card.pronunciation}</div>}
-            {card.notes && <div className="muted mt-2 text-center text-sm">{card.notes}</div>}
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button className="btn" onClick={() => setIndex((current) => (current - 1 + spec.cards.length) % spec.cards.length)}>
+      <button className="flashcard" onClick={() => setFlipped((value) => !value)}>
+        <span aria-live="polite">
+          {flipped ? (
+            <span className="flashcard-face" key="back">
+              <span className="text-2xl">{card.meaning}</span>
+              {card.pronunciation && <span className="muted mt-3">{card.pronunciation}</span>}
+              {card.notes && <span className="muted mt-2 text-sm">{card.notes}</span>}
+              <span className="sr-only">Show front</span>
+            </span>
+          ) : (
+            <span className="flashcard-face" key="front">
+              <span className="deva">{card.script || card.front}</span>
+              {card.transliteration && <span className="muted mt-3">{card.transliteration}</span>}
+              <span className="sr-only">Show answer</span>
+            </span>
+          )}
+        </span>
+      </button>
+      <div className="flashcard-controls flex flex-wrap gap-2">
+        <button
+          className="btn"
+          onClick={() => {
+            setFlipped(false);
+            setIndex((current) => (current - 1 + spec.cards.length) % spec.cards.length);
+          }}
+        >
           Previous
         </button>
         <button className="btn" onClick={() => setFlipped((value) => !value)}>

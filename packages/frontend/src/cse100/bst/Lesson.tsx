@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { readBst, writeBst } from './storage';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DrawingCanvas } from '../../interactive/DrawingCanvas';
 import { Diagram } from './Diagram';
@@ -23,21 +24,6 @@ import './lesson.css';
 
 const stages = ['learn', 'code', 'review'] as const;
 const steps = ['Learn', 'Code', 'Apply'];
-const storeKey = 'cse100:bst:1:';
-function read(key: string) {
-  try {
-    return localStorage.getItem(storeKey + key);
-  } catch {
-    return null;
-  }
-}
-function write(key: string, value: string) {
-  try {
-    localStorage.setItem(storeKey + key, value);
-  } catch {
-    /* storage disabled */
-  }
-}
 
 function download(source: string) {
   const url = URL.createObjectURL(new Blob([cppFile(source)], { type: 'text/plain' }));
@@ -51,11 +37,12 @@ function download(source: string) {
 export function BstLesson() {
   const [index, setIndex] = useState(0);
   const stage = stages[index];
-  const [complete, setComplete] = useState(() => stages.map((s) => read(s) === 'yes'));
+  const [complete, setComplete] = useState(() => stages.map((s) => readBst(s) === 'yes'));
   const [move, setMove] = useState(0);
   const [bad, setBad] = useState<number | null>(null);
   const [explain, setExplain] = useState(false);
-  const [source, setSource] = useState(() => read('expression') ?? starter);
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const [source, setSource] = useState(() => readBst('expression') ?? starter);
   const [runs, setRuns] = useState<Run | null>(null);
   const [error, setError] = useState('');
   const [test, setTest] = useState(0);
@@ -96,7 +83,7 @@ export function BstLesson() {
   };
   function mark() {
     setComplete((prev) => prev.map((item, i) => i === index || item));
-    write(stage, 'yes');
+    writeBst(stage, 'yes');
   }
   function resetPath() {
     setMove(0);
@@ -144,7 +131,7 @@ export function BstLesson() {
   }
   function edit(value: string) {
     setSource(value);
-    write('expression', value);
+    writeBst('expression', value);
     setRuns(null);
     setError('');
     setExplain(false);
@@ -204,7 +191,7 @@ export function BstLesson() {
     <main className="bst">
       <div className="bst-row bst-bread">
         <Link to="/cse100">← CSE 100 labs</Link>
-        <span>{complete.filter(Boolean).length} of 3 complete</span>
+        <div>Practice · <span>{complete.filter(Boolean).length} of 3 complete</span></div>
       </div>
       <div className="bst-head">
         <h1>Binary search trees</h1>
@@ -243,8 +230,8 @@ export function BstLesson() {
               </div>
               <h2>Fix the pointer update</h2>
               <p>
-                Run the broken search. Then fix line 3 so it moves left for smaller keys and right
-                for larger ones. The loop already handles matches.
+                Run the broken search. Then fix line 3 so it moves left for smaller keys and right for
+                larger ones. The loop already handles matches.
               </p>
               <div className="bst-editor">
                 <div>
@@ -264,6 +251,7 @@ export function BstLesson() {
                   <i>3</i>
                   <code>p = </code>
                   <textarea
+                    ref={editor}
                     rows={2}
                     aria-label="C++ pointer expression"
                     spellCheck={false}
@@ -337,9 +325,12 @@ export function BstLesson() {
               {runs && run && (
                 <>
                   <div className="bst-row">
-                    <b role="status">
-                      {required?.filter((r) => r.passed).length} of {cases.length} passed
-                    </b>
+                    <div role="status">
+                      Presets · <b>{required?.filter((r) => r.passed).length} of {cases.length} passed</b>
+                      {runs[cases.length]?.passed === false && (
+                        <p className="bst-err">Custom trace failed for {runs[cases.length].target}.</p>
+                      )}
+                    </div>
                     {allPassed ? (
                       <button className="bst-text" onClick={() => change(2)}>
                         Apply it →
@@ -366,11 +357,7 @@ export function BstLesson() {
                     ))}
                   </div>
                   <div className="bst-row">
-                    <button
-                      className="bst-secondary"
-                      disabled={!step}
-                      onClick={() => jump(step - 1)}
-                    >
+                    <button className="bst-secondary" disabled={!step} onClick={() => jump(step - 1)}>
                       ← Back
                     </button>
                     <span>
@@ -397,9 +384,7 @@ export function BstLesson() {
                         : frame.move === 'null'
                           ? 'This bypasses the next child.'
                           : ''}{' '}
-                      {frame.move === 'stay'
-                        ? 'The replay stopped to prevent an infinite loop.'
-                        : null}
+                      {frame.move === 'stay' ? 'The replay stopped to prevent an infinite loop.' : null}
                     </p>
                   )}
                   <form
@@ -427,18 +412,16 @@ export function BstLesson() {
                 <summary>How the code runs</summary>
                 <p>
                   The browser evaluates one C++ pointer expression. Use comparisons, parentheses,{' '}
-                  <code>condition ? yes : no</code>, and child pointers. Each test checks the moves
-                  and result. Download your program after running the tests to compile it with a
-                  C++17 compiler.
+                  <code>condition ? yes : no</code>, and child pointers. The score covers six preset
+                  inputs. A custom trace does not change that score. Download your program after running
+                  the tests to compile it with a C++17 compiler.
                 </p>
               </details>
             </div>
           ) : (
             <>
               <div className="bst-row">
-                <span className="bst-eyebrow">
-                  {apply ? 'Transfer exercise' : 'The search rule'}
-                </span>
+                <span className="bst-eyebrow">{apply ? 'Transfer exercise' : 'The search rule'}</span>
                 <button className="bst-text" onClick={resetPath}>
                   Start over
                 </button>
@@ -447,8 +430,8 @@ export function BstLesson() {
                 <>
                   <h2>Follow a search for 4</h2>
                   <p>
-                    A node holds a number and two links. The top node is called the root. The
-                    pointer <code>p</code> keeps track of the one node we’re inspecting.
+                    A node holds a number and two links. The top node is called the root. The pointer{' '}
+                    <code>p</code> keeps track of the one node we’re inspecting.
                   </p>
                   <div className="bst-eval">
                     <code>key = {target}</code>
@@ -464,11 +447,7 @@ export function BstLesson() {
                       : 'The green line marks the next link. The faded nodes cannot contain the target.'}
                   </p>
                   <div className="bst-row">
-                    <button
-                      className="bst-secondary"
-                      disabled={!move}
-                      onClick={() => setMove(move - 1)}
-                    >
+                    <button className="bst-secondary" disabled={!move} onClick={() => setMove(move - 1)}>
                       Back
                     </button>
                     {finalNode ? (
@@ -503,8 +482,8 @@ export function BstLesson() {
                 <>
                   <h2>Does the tree contain 13?</h2>
                   <p>
-                    Try a new key without the code. Move the pointer one link at a time, then decide
-                    what the function returns.
+                    Try a new key without the code. Move the pointer one link at a time, then decide what
+                    the function returns.
                   </p>
                   {finalNode ? (
                     <>
@@ -549,8 +528,8 @@ export function BstLesson() {
                 <>
                   <h2>One comparison can rule out a whole branch.</h2>
                   <p>
-                    Each circle is a node. Start at the top, called the root. For any node, every
-                    key in its left branch is smaller and every key in its right branch is larger.
+                    Each circle is a node. Start at the top, called the root. For any node, every key in
+                    its left branch is smaller and every key in its right branch is larger.
                   </p>
                   <div className="bst-rule">
                     <div>
@@ -578,8 +557,8 @@ export function BstLesson() {
                     <>
                       <h3>Found it. Why stop?</h3>
                       <p>
-                        The pointer <code>p</code> now refers to the node holding 7. Return that
-                        pointer. If you run out of nodes first, return <code>nullptr</code>.
+                        The pointer <code>p</code> now refers to the node holding 7. Return that pointer.
+                        If you run out of nodes first, return <code>nullptr</code>.
                       </p>
                       <button className="bst-primary" onClick={() => change(1)}>
                         Write the C++ →
@@ -617,7 +596,15 @@ export function BstLesson() {
           )}
         </section>
       </div>
-      <Mentor context={context} show={() => setExplain(true)} />
+      <Mentor
+        context={context}
+        comparisons={frame?.comparisons}
+        show={() => setExplain(true)}
+        editCode={() => {
+          editor.current?.focus({ preventScroll: true });
+          editor.current?.scrollIntoView?.({ block: 'center' });
+        }}
+      />
       <div className="bst-row bst-bottom">
         <button className="bst-secondary" onClick={() => setDraw(!draw)} aria-expanded={draw}>
           {draw ? 'Hide' : 'Open'} sketchpad

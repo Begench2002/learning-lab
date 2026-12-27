@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Lesson, TutorMessage, Workspace } from '@learning-lab/shared';
+import { StudyPanel } from './StudyPanel';
 import { askTutor } from '../lib/api';
 import { lessonPlainText } from '../lib/lesson-text';
 import { getTutorThread, saveTutorThread } from '../storage/db';
@@ -10,7 +11,9 @@ export function TutorPanel({
   selectedText,
   learnerActivity,
   collapsed,
-  onToggle,
+  onClose,
+  focusOnOpen,
+  onClearSelection,
   onPractice,
 }: {
   workspace: Workspace;
@@ -18,9 +21,12 @@ export function TutorPanel({
   selectedText: string;
   learnerActivity: string;
   collapsed: boolean;
-  onToggle: () => void;
+  onClose: () => void;
+  focusOnOpen: boolean;
+  onClearSelection: () => void;
   onPractice?: (action: 'hint' | 'check') => string | undefined;
 }) {
+  const history = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -31,6 +37,11 @@ export function TutorPanel({
       setMessages(thread?.messages ?? []);
     });
   }, [workspace.id, lesson.id]);
+
+  useEffect(() => {
+    const log = history.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [messages, collapsed]);
 
   async function send(message: string, action: 'ask' | 'hint' | 'explain' | 'check' = 'ask') {
     if (busy || !message.trim()) return;
@@ -59,7 +70,7 @@ export function TutorPanel({
               workspaceId: workspace.id,
               lessonId: lesson.id,
               message,
-              selectedText: selectedText || undefined,
+              selectedText: action === 'explain' ? selectedText : undefined,
               action,
               lessonTitle: lesson.title,
               lessonText: lessonPlainText(lesson, workspace),
@@ -102,40 +113,36 @@ export function TutorPanel({
     }
   }
 
-  if (collapsed) {
-    return (
-      <aside className="panel flex items-start justify-center p-2">
-        <button className="btn" onClick={onToggle}>
-          Tutor
-        </button>
-      </aside>
-    );
-  }
+  if (collapsed) return null;
 
   return (
-    <aside className="panel flex min-h-[70vh] flex-col p-4">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-xl">AI tutor</h2>
-          <p className="muted text-sm">
-            {mode === 'live'
-              ? 'Live tutor using OpenAI and Exa'
-              : 'Offline / sample tutor grounded in this lesson'}
-          </p>
-        </div>
-        <button className="btn" onClick={onToggle}>
-          Hide
-        </button>
-      </div>
+    <StudyPanel title="Tutor" onClose={onClose} focusOnOpen={focusOnOpen}>
+      <p className="muted text-sm">
+        {mode === 'live' ? 'Live tutor' : 'Sample tutor · Based on this lesson'}
+      </p>
       {selectedText && (
-        <div className="mt-3 rounded-2xl p-3 text-sm" style={{ background: 'var(--accent-soft)' }}>
-          Selected: {selectedText.slice(0, 160)}
-          <button className="btn mt-2" onClick={() => void send(`Explain this: ${selectedText}`, 'explain')}>
-            Explain selection
-          </button>
+        <div className="mt-3 rounded-lg p-3 text-sm" style={{ background: 'var(--accent-soft)' }}>
+          <blockquote className="max-h-28 overflow-auto">{selectedText}</blockquote>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={() => void send(`Explain this: ${selectedText}`, 'explain')}
+            >
+              Send excerpt
+            </button>
+            <button className="btn" aria-label="Remove excerpt" onClick={onClearSelection}>
+              Remove
+            </button>
+          </div>
         </div>
       )}
-      <div className="mt-3 flex-1 space-y-3 overflow-auto">
+      <div
+        ref={history}
+        className="tutor-history mt-3 space-y-3"
+        role="log"
+        aria-label="Tutor conversation"
+      >
         {messages.map((message) => (
           <div
             key={message.id}
@@ -173,12 +180,13 @@ export function TutorPanel({
           className="input"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Ask about this lesson"
+          aria-label="Ask about this lesson"
+          placeholder="Ask a question"
         />
-        <button className="btn btn-primary" disabled={busy}>
-          Send
+        <button className="btn btn-primary" disabled={busy || !draft.trim()}>
+          {busy ? 'Sending…' : 'Send'}
         </button>
       </form>
-    </aside>
+    </StudyPanel>
   );
 }

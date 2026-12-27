@@ -24,6 +24,10 @@ it('connects manual search, the first divergence, a repair, and an absent key', 
   expect(screen.getByText(/Wrong turn. At 3/)).toBeInTheDocument();
   click('Why did my code fail?');
   expect(await screen.findByText(/went left at 3/)).toBeInTheDocument();
+  expect(screen.getByText('7 < 3 → false')).toBeInTheDocument();
+  expect(screen.getByText('key < p->key ? p->left : p->left', { selector: 'code' })).toBeInTheDocument();
+  click('Edit line 3');
+  expect(screen.getByLabelText('C++ pointer expression')).toHaveFocus();
   fireEvent.change(screen.getByLabelText('C++ pointer expression'), {
     target: { value: 'key < p->key ? p->left : p->right' },
   });

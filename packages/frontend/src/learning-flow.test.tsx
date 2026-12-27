@@ -1,9 +1,16 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { computerArchitectureWorkspace as sample, workspaceProgressPercent } from '@learning-lab/shared';
 import { App } from './App';
-import { resetDatabaseForTests, saveNote, getNote, setLessonCompleted } from './storage/db';
+import {
+  resetDatabaseForTests,
+  saveNote,
+  getNote,
+  setLessonCompleted,
+  savePreferences,
+  getPreferences,
+} from './storage/db';
 import { binaryFeedback } from './interactive/practice';
 import { fetchHealth, createLearningWorkspace, resetBackendStateForTests } from './lib/api';
 
@@ -97,4 +104,58 @@ it('checks the selected multiple-choice response through the tutor', async () =>
   await user.click(screen.getByText('Ask tutor'));
   await user.click(screen.getAllByText('Check answer').at(-1)!);
   expect(await screen.findByText(/^(Correct|Not quite)\./)).toBeVisible();
+});
+
+it('keeps one card face accessible and returns to the front when going back', async () => {
+  window.location.hash = '#/workspace/sample-sanskrit/lesson/sa-l1';
+  const user = userEvent.setup();
+  render(<App />);
+  const card = await screen.findByRole('button', { name: /अ a/ });
+  expect(card).not.toHaveAccessibleName(/short a/);
+  card.focus();
+  await user.keyboard('{Enter}');
+  expect(card).toHaveAccessibleName(/short a/);
+  await user.click(screen.getByRole('button', { name: 'Still learning' }));
+  await screen.findByText(/Card 2 of/);
+  await user.click(screen.getByRole('button', { name: 'Flip' }));
+  await user.click(screen.getByRole('button', { name: 'Previous' }));
+  expect(screen.getByRole('button', { name: /अ a/ })).not.toHaveAccessibleName(/short a/);
+});
+
+it('returns keyboard focus to the tutor control after Escape', async () => {
+  const user = userEvent.setup();
+  window.location.hash += '/lesson/ca-l1';
+  render(<App />);
+  const trigger = await screen.findByRole('button', { name: 'Ask tutor' });
+  await user.click(trigger);
+  expect(screen.getByRole('button', { name: 'Close tutor' })).toHaveFocus();
+  await user.keyboard('{Escape}');
+  expect(trigger).toHaveFocus();
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('saves panel and theme changes together', async () => {
+  await Promise.all([savePreferences({ theme: 'dark' }), savePreferences({ leftPanelOpen: false })]);
+  expect(await getPreferences()).toEqual({ theme: 'dark', leftPanelOpen: false, rightPanelOpen: false });
+});
+
+it('leaves a selection available to copy until the learner requests a removable preview', async () => {
+  window.location.hash += '/lesson/ca-l1';
+  const user = userEvent.setup();
+  render(<App />);
+  const heading = await screen.findByRole('heading', { name: 'Why computers speak in bits' });
+  const range = document.createRange();
+  range.selectNodeContents(heading);
+  const selection = window.getSelection()!;
+  selection.removeAllRanges();
+  selection.addRange(range);
+  fireEvent(document, new Event('selectionchange'));
+  expect(selection.toString()).toBe(heading.textContent);
+  expect(screen.queryByLabelText('Ask about this lesson')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Explain selection' }));
+  expect(screen.getByRole('blockquote')).toHaveTextContent(heading.textContent!);
+  expect(screen.getByRole('log')).toBeEmptyDOMElement();
+  await user.click(screen.getByRole('button', { name: 'Remove excerpt' }));
+  expect(screen.queryByRole('blockquote')).toBeNull();
+  expect(screen.getByRole('log')).toBeEmptyDOMElement();
 });

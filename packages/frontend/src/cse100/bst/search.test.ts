@@ -18,3 +18,13 @@ it('rejects an accidental null and stops a stationary loop', () => {
   expect(evaluate('p')[0].frames.length).toBe(1);
   expect(route(7)).toEqual([8, 3, 6, 7]);
 });
+
+it('records just the comparisons executed at each pointer update', () => {
+  const starterRun = evaluate(starter)[0];
+  expect(starterRun.frames[1].comparisons).toEqual(['7 < 3 → false']);
+  const nested = evaluate('key == 7 ? p->key > key ? p->left : p->right : p')[0];
+  expect(nested.frames[0].comparisons).toEqual(['7 == 7 → true', '8 > 7 → true']);
+  expect(nested.frames[1].comparisons).toEqual(['7 == 7 → true', '3 > 7 → false']);
+  expect(nested.frames.at(-1)?.comparisons).toBeUndefined();
+  expect(evaluate('p')[0].frames[0].comparisons).toEqual([]);
+});

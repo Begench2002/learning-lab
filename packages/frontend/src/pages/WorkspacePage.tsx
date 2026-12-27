@@ -1,6 +1,6 @@
 import { DrawingCanvas } from '../interactive/DrawingCanvas';
 import { PracticeContext, type PracticeHandler } from '../interactive/practice';
-import { useCallback, useRef, useEffect, useMemo, useState } from 'react';
+import { useCallback, useRef, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   chapterProgressPercent,
@@ -10,6 +10,7 @@ import {
 } from '@learning-lab/shared';
 import { LessonContent } from '../components/LessonContent';
 import { ProvenanceBadge } from '../components/ProvenanceBadge';
+import { StudyPanel } from '../components/StudyPanel';
 import { TutorPanel } from '../components/TutorPanel';
 import {
   getNote,
@@ -44,8 +45,19 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
   const [progressRows, setProgressRows] = useState<Awaited<ReturnType<typeof getProgress>>>([]);
   const [note, setNote] = useState('');
 
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  type Panel = 'outline' | 'tutor';
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [panelError, setPanelError] = useState(false);
+  const outlineButton = useRef<HTMLButtonElement>(null);
+  const tutorButton = useRef<HTMLButtonElement>(null);
+  const [focusOnOpen, setFocusOnOpen] = useState(false);
+  const restoreFocus = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    if (!panel) {
+      restoreFocus.current?.focus();
+      restoreFocus.current = null;
+    }
+  }, [panel]);
   const [selectedText, setSelectedText] = useState('');
   const [activity, setActivity] = useState('');
 
@@ -66,8 +78,9 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
       setProgressRows(rows);
       setCompleted(rows.some((row) => row.lessonId === lessonId && row.completed));
       setNote(saved?.body ?? '');
-      setLeftOpen(prefs.leftPanelOpen && window.innerWidth > 1100);
-      setRightOpen(prefs.rightPanelOpen && window.innerWidth > 1100);
+      if (window.innerWidth > 1100) {
+        setPanel(prefs.rightPanelOpen ? 'tutor' : prefs.leftPanelOpen ? 'outline' : null);
+      }
       setLoaded(true);
     });
     return () => {
@@ -75,17 +88,20 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
     };
   }, [workspaceId, lessonId]);
 
-  function panels(left: boolean, right: boolean) {
-    if (window.innerWidth <= 1100) {
-      setLeftOpen(left && (!right || rightOpen));
-      setRightOpen(right && (!left || leftOpen));
-      return;
+  function showPanel(next: Panel | null) {
+    setFocusOnOpen(true);
+    if (!next && panel) {
+      const button = panel === 'tutor' ? tutorButton : outlineButton;
+      restoreFocus.current = button.current;
     }
-    setLeftOpen(left);
-    setRightOpen(right);
-    void getPreferences().then((prefs) =>
-      savePreferences({ ...prefs, leftPanelOpen: left, rightPanelOpen: right }),
-    );
+    setPanel(next);
+    if (next !== 'tutor') setSelectedText('');
+    if (window.innerWidth > 1100) {
+      void savePreferences({
+        leftPanelOpen: next === 'outline',
+        rightPanelOpen: next === 'tutor',
+      }).catch(() => setPanelError(true));
+    }
   }
 
   const overall = useMemo(
@@ -100,15 +116,14 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
 
   const lessons = workspace.chapters.flatMap((chapter) => chapter.lessons);
   const index = lessons.findIndex((lesson) => lesson.id === lessonId);
-  const gridClass = ['workspace-grid', leftOpen ? '' : 'left-collapsed', rightOpen ? '' : 'right-collapsed']
-    .filter(Boolean)
-    .join(' ');
-
   return (
     <main
       className="studio"
       onKeyDown={(event) => {
-        if (event.key === 'Escape') panels(false, false);
+        if (event.key === 'Escape' && panel) {
+          event.preventDefault();
+          showPanel(null);
+        }
       }}
     >
       <div className="tools">
@@ -120,35 +135,41 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
           {index + 1} / {lessons.length} · {overall}% complete
         </span>
         <span className="grow" />
-        <button className="btn" aria-expanded={leftOpen} onClick={() => panels(!leftOpen, rightOpen)}>
+        <button
+          ref={outlineButton}
+          className="btn"
+          aria-expanded={panel === 'outline'}
+          onClick={() => showPanel(panel === 'outline' ? null : 'outline')}
+        >
           Outline &amp; notes
         </button>
         <button className="btn" aria-expanded={pad} onClick={() => setPad(!pad)}>
           Scratchpad
         </button>
-        <button className="btn" aria-expanded={rightOpen} onClick={() => panels(leftOpen, !rightOpen)}>
+        <button
+          ref={tutorButton}
+          className="btn"
+          aria-expanded={panel === 'tutor'}
+          onClick={() => showPanel(panel === 'tutor' ? null : 'tutor')}
+        >
           Ask tutor
         </button>
-        <button className="btn" onClick={() => panels(!leftOpen && !rightOpen, !leftOpen && !rightOpen)}>
-          {!leftOpen && !rightOpen ? 'Show panels' : 'Focus mode'}
-        </button>
       </div>
-      <div className={gridClass}>
-        {leftOpen ? (
-          <aside className="panel outline-panel overflow-auto p-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl">Course</h2>
-              <button className="btn" onClick={() => panels(false, rightOpen)}>
-                Hide
-              </button>
-            </div>
+      {panelError && <p role="alert">Couldn’t save your panel preference on this device.</p>}
+      <div className="workspace-grid">
+        {panel === 'outline' && (
+          <StudyPanel
+            title="Outline and notes"
+            onClose={() => showPanel(null)}
+            focusOnOpen={focusOnOpen}
+          >
             <p className="muted mt-2 text-sm">{workspace.title}</p>
             <div className="mt-4 space-y-4">
               {workspace.chapters.map((chapter) => (
                 <div key={chapter.id}>
                   <div className="flex justify-between gap-2 text-sm">
                     <strong>{chapter.title}</strong>
-                    <span className="muted">
+                    <span className="muted shrink-0">
                       {chapterProgressPercent(chapter, workspace.id, progressRows)}%
                     </span>
                   </div>
@@ -204,13 +225,7 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
                 ))}
               </ul>
             </div>
-          </aside>
-        ) : (
-          <aside className="panel flex items-start justify-center p-2">
-            <button className="btn" onClick={() => panels(true, rightOpen)}>
-              Course
-            </button>
-          </aside>
+          </StudyPanel>
         )}
 
         <section className="lesson-stage">
@@ -218,7 +233,12 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
             <DrawingCanvas
               workspaceId={workspaceId}
               lessonId={lessonId}
-              spec={{ type: 'drawing-canvas', id: '__lesson-pad', title: 'Scratchpad', background: 'grid' }}
+              spec={{
+                type: 'drawing-canvas',
+                id: '__lesson-pad',
+                title: 'Scratchpad',
+                background: 'grid',
+              }}
             />
           )}
           <PracticeContext.Provider value={register}>
@@ -228,8 +248,7 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
               onActivity={setActivity}
               onExplainSelection={(text) => {
                 setSelectedText(text);
-                setRightOpen(true);
-                if (window.innerWidth <= 1100) setLeftOpen(false);
+                showPanel('tutor');
               }}
             />
           </PracticeContext.Provider>
@@ -269,9 +288,11 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
           lesson={found.lesson}
           selectedText={selectedText}
           learnerActivity={activity}
-          collapsed={!rightOpen}
+          collapsed={panel !== 'tutor'}
+          focusOnOpen={focusOnOpen}
+          onClearSelection={() => setSelectedText('')}
           onPractice={(action) => practice.current?.(action)}
-          onToggle={() => panels(leftOpen, !rightOpen)}
+          onClose={() => showPanel(null)}
         />
       </div>
     </main>

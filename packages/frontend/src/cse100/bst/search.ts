@@ -52,20 +52,18 @@ export type Frame = {
   dest: number | null;
   wrong: boolean;
   detail: string;
+  comparisons?: string[];
 };
-export function runCase(
-  choose: ReturnType<typeof compileExpression>,
-  target: number,
-  empty = false,
-) {
+export function runCase(choose: ReturnType<typeof compileExpression>, target: number, empty = false) {
   const frames: Frame[] = [];
   let current = empty ? undefined : tree[0];
   while (current && current.key !== target) {
     const { key } = current;
-    const move = choose(target, key);
+    const comparisons: string[] = [];
+    const move = choose(target, key, comparisons);
     const dest = move === 'stay' ? key : move === 'null' ? null : current[move];
     const expected = direction(target, key);
-    // Test the branch as well as the return value. A wrong turn can also return nullptr.
+    // The current rubric compares destinations. Both links at a leaf can be null.
     const wrong = dest !== current[expected];
     const detail =
       move === 'stay'
@@ -73,7 +71,7 @@ export function runCase(
         : move === 'null'
           ? 'You return an empty pointer without following a child at ' + key + '.'
           : 'At ' + key + ', your expression goes ' + move + ' to ' + (dest ?? 'nullptr') + '.';
-    frames.push({ node: key, move, dest, wrong, detail });
+    frames.push({ node: key, move, dest, wrong, detail, comparisons });
     if (move === 'stay') break;
     current = lookup(dest);
   }

@@ -1,12 +1,10 @@
-import { Signal } from '../components/Signal';
+import { learningPath } from '../lib/learningPath';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   chapterProgressPercent,
   createId,
   lessonCount,
-  flattenLessons,
-  workspaceProgressPercent,
   type Chapter,
   type Lesson,
   type Workspace,
@@ -48,26 +46,25 @@ export function RoadmapPage() {
     return <main className="p-8">Workspace not found.</main>;
   }
 
-  const lessons = flattenLessons(workspace).map((item) => item.lesson);
-  const done = new Set(rows.filter((row) => row.completed).map((row) => row.lessonId));
-  const remaining = lessons.filter((lesson) => !done.has(lesson.id));
+  const { lessons, done, remaining, progress } = learningPath(workspace, rows);
   const nextLesson = remaining[0] ?? lessons[0];
   const minutes = remaining.reduce((total, lesson) => total + lesson.estimatedMinutes, 0);
-  const progress = workspaceProgressPercent(workspace, rows);
   const lessonUrl = (id: string) => `/workspace/${workspaceId}/lesson/${id}`;
 
   function updateChapter(chapterId: string, updater: (chapter: Chapter) => Chapter) {
     void persist({
       ...workspace!,
-      chapters: workspace!.chapters.map((chapter) => (chapter.id === chapterId ? updater(chapter) : chapter)),
+      chapters: workspace!.chapters.map((chapter) =>
+        chapter.id === chapterId ? updater(chapter) : chapter,
+      ),
     });
   }
 
   return (
-    <main className="roadmap mx-auto max-w-5xl px-5 pb-16">
+    <main className="roadmap pb-16">
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Link to="/" className="btn no-underline">
-          Home
+          Library
         </Link>
         <ProvenanceBadge provenance={workspace.provenance} />
         <span className="muted">
@@ -102,14 +99,15 @@ export function RoadmapPage() {
               className="rounded-2xl p-3"
               style={{ background: 'var(--accent-soft)' }}
             >
-              <strong>{flag.kind === 'conflict' ? 'Conflicting evidence' : 'Insufficient evidence'}:</strong>{' '}
+              <strong>
+                {flag.kind === 'conflict' ? 'Conflicting evidence' : 'Insufficient evidence'}:
+              </strong>{' '}
               {flag.detail}
             </div>
           ))}
         </div>
       )}
       <div className="panel resume mt-5 flex flex-wrap items-center gap-5 p-5">
-        <Signal />
         <div className="min-w-0 flex-1 basis-56">
           <p className="muted text-sm">
             {remaining.length
@@ -220,7 +218,8 @@ export function RoadmapPage() {
                     }
                   />
                   <span className="muted text-sm">
-                    {chapterProgressPercent(chapter, workspace.id, rows)}% · {chapter.estimatedMinutes} min
+                    {chapterProgressPercent(chapter, workspace.id, rows)}% · {chapter.estimatedMinutes}{' '}
+                    min
                   </span>
                   <button
                     className="btn"
@@ -290,7 +289,10 @@ export function RoadmapPage() {
                         const lessons = [...chapter.lessons];
                         const target = lessonIndex + direction;
                         if (target < 0 || target >= lessons.length) return;
-                        [lessons[lessonIndex], lessons[target]] = [lessons[target], lessons[lessonIndex]];
+                        [lessons[lessonIndex], lessons[target]] = [
+                          lessons[target],
+                          lessons[lessonIndex],
+                        ];
                         updateChapter(chapter.id, (current) => ({ ...current, lessons }));
                       }}
                       onRemove={() => {

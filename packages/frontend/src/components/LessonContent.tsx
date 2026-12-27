@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { safeParseInteractiveSpec, type Lesson, type Workspace } from '@learning-lab/shared';
 import { renderInteractive } from '../interactive/registry';
 import { MathBlock, RichText } from './RichText';
@@ -13,20 +14,45 @@ export function LessonContent({
   onActivity?: (detail: string) => void;
   onExplainSelection?: (text: string) => void;
 }) {
+  const article = useRef<HTMLElement>(null);
+  const [excerpt, setExcerpt] = useState('');
+  useEffect(() => {
+    function selectionChanged() {
+      const selection = window.getSelection();
+      const inside =
+        selection &&
+        !selection.isCollapsed &&
+        article.current?.contains(selection.anchorNode) &&
+        article.current.contains(selection.focusNode);
+      setExcerpt(inside ? selection.toString().trim() : '');
+    }
+    document.addEventListener('selectionchange', selectionChanged);
+    return () => document.removeEventListener('selectionchange', selectionChanged);
+  }, []);
+
   // Lead with the hands-on lab, while keeping all reading and citations in order below.
   const lab = lesson.blocks.find(
     (block) =>
       block.type === 'interactive' &&
-      safeParseInteractiveSpec(workspace.interactives[block.componentId]).data?.type === 'binary-converter',
+      ['binary-converter', 'flashcards'].includes(
+        safeParseInteractiveSpec(workspace.interactives[block.componentId]).data?.type ?? '',
+      ),
   );
   return (
-    <article
-      className="space-y-4"
-      onMouseUp={() => {
-        const selected = window.getSelection()?.toString().trim();
-        if (selected && selected.length > 2) onExplainSelection?.(selected);
-      }}
-    >
+    <article className="space-y-4" ref={article}>
+      {excerpt && onExplainSelection && (
+        <button
+          className="btn btn-primary explain-excerpt"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            onExplainSelection(excerpt);
+            setExcerpt('');
+            window.getSelection()?.removeAllRanges();
+          }}
+        >
+          Explain selection
+        </button>
+      )}
       <div>
         <p className="eyebrow">Lesson · {lesson.estimatedMinutes} min</p>
         <h1 className="text-4xl">{lesson.title}</h1>
@@ -69,7 +95,10 @@ export function LessonContent({
         if (block.type === 'list') {
           const List = block.ordered ? 'ol' : 'ul';
           return (
-            <List key={index} className={`${block.ordered ? 'list-decimal' : 'list-disc'} space-y-1 pl-5`}>
+            <List
+              key={index}
+              className={`${block.ordered ? 'list-decimal' : 'list-disc'} space-y-1 pl-5`}
+            >
               {block.items.map((item) => (
                 <li key={item}>
                   <RichText text={item} />

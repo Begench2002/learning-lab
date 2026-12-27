@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fetchHealth } from '../../lib/api';
 import { getHelp, localHelp, type Context } from './tutor';
 import { hasDeviceAI, onDevice } from './coach';
@@ -47,7 +47,18 @@ function Lens({ c, question }: { c: Context; question: string }) {
   );
 }
 
-export function Mentor({ context, show }: { context: Context; show: () => void }) {
+export function Mentor({
+  context,
+  comparisons,
+  show,
+  editCode,
+}: {
+  context: Context;
+  comparisons?: string[];
+  show: () => void;
+  editCode: () => void;
+}) {
+  const answer = useRef<HTMLDivElement>(null);
   const [remote, setRemote] = useState(false);
   const [device, setDevice] = useState(false);
   const [mode, setMode] = useState('local');
@@ -71,9 +82,11 @@ export function Mentor({ context, show }: { context: Context; show: () => void }
     };
   }, []);
   const latest = messages.at(-1);
-  const last =
-    latest && JSON.stringify(latest.context) === JSON.stringify(context) ? latest : undefined;
+  const last = latest && JSON.stringify(latest.context) === JSON.stringify(context) ? latest : undefined;
   const previous = last ? messages.slice(0, -1) : messages;
+  useEffect(() => {
+    if (last) answer.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [last]);
   async function ask(q: string) {
     const question = q.trim();
     if (!question || busy) return;
@@ -142,8 +155,8 @@ export function Mentor({ context, show }: { context: Context; show: () => void }
       </div>
       {mode === 'remote' && (
         <p className="bst-sub">
-          Sending a question shares this exercise, your expression and recent AI messages with the
-          tutor service.
+          Sending a question shares this exercise, your expression and recent AI messages with the tutor
+          service.
         </p>
       )}
       {previous.length > 0 && (
@@ -161,14 +174,39 @@ export function Mentor({ context, show }: { context: Context; show: () => void }
           <p>Checking the current step…</p>
         ) : (
           last && (
-            <div className="bst-answer">
+            <div className="bst-answer" ref={answer}>
               <div>
                 <small>
                   {last.source} · {last.question}
                 </small>
                 <p>{last.reply}</p>
               </div>
-              <Lens c={last.context} question={last.question} />
+              <div className="bst-inspect">
+                {context.stage === 'code' && (
+                  <div className="bst-snapshot">
+                    <div className="bst-row">
+                      <b>Line 3</b>
+                      <button className="bst-text" onClick={editCode}>
+                        Edit line 3
+                      </button>
+                    </div>
+                    <code>{context.expression || 'Empty expression'}</code>
+                    {comparisons?.map((comparison, index) => (
+                      <code key={index}>{comparison}</code>
+                    ))}
+                    {context.actual && (
+                      <strong>
+                        {context.actual === 'stay'
+                          ? 'p stays at ' + context.node
+                          : context.actual === 'null'
+                            ? 'p becomes nullptr'
+                            : `Your move · ${context.actual} to ${context[context.actual] ?? 'nullptr'}`}
+                      </strong>
+                    )}
+                  </div>
+                )}
+                <Lens c={last.context} question={last.question} />
+              </div>
             </div>
           )
         )}

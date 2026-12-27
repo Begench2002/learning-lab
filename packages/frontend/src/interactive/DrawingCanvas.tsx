@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { inkBounds, inkScale } from './inkViewport';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { DrawingCanvasSpec, DrawingStroke } from '@learning-lab/shared';
 import { getDrawing, saveDrawing } from '../storage/db';
 
@@ -23,6 +24,8 @@ export function DrawingCanvas({
   const [redo, setRedo] = useState<DrawingStroke[]>([]);
   const current = useRef<DrawingStroke | null>(null);
   const [ready, setReady] = useState(false);
+  const bounds = useMemo(() => inkBounds([...strokes, ...redo]), [strokes, redo]);
+  const dirty = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +44,9 @@ export function DrawingCanvas({
 
   useEffect(() => {
     const observer = new MutationObserver(() => {
-      setColor((current) => (current === '#1f1b16' || current === '#f3eee6' ? defaultPenColor() : current));
+      setColor((current) =>
+        current === '#1f1b16' || current === '#f3eee6' ? defaultPenColor() : current,
+      );
       setThemeTick((value) => value + 1);
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -50,7 +55,16 @@ export function DrawingCanvas({
 
   useEffect(() => {
     draw();
-    if (!ready) return;
+    const canvas = canvasRef.current;
+    if (!canvas || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [strokes, bounds, background, themeTick]);
+
+  useEffect(() => {
+    if (!ready || !dirty.current) return;
+    dirty.current = false;
     void saveDrawing({
       id: `${workspaceId}:${lessonId}:${spec.id}`,
       workspaceId,
@@ -60,7 +74,7 @@ export function DrawingCanvas({
       strokes,
       updatedAt: new Date().toISOString(),
     });
-  }, [strokes, background, workspaceId, lessonId, spec.id, ready, themeTick]);
+  }, [strokes, background, workspaceId, lessonId, spec.id, ready]);
 
   function draw() {
     const canvas = canvasRef.current;
@@ -69,17 +83,23 @@ export function DrawingCanvas({
     if (!ctx) return;
     const ratio = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const scale = inkScale(rect, bounds);
     canvas.width = rect.width * ratio;
     canvas.height = rect.height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, rect.width, rect.height);
-    paintBackground(ctx, rect.width, rect.height, background);
+    ctx.save();
+    ctx.scale(scale, scale);
+    paintBackground(ctx, rect.width / scale, rect.height / scale, background);
+    ctx.restore();
     const ink = document.createElement('canvas');
     ink.width = canvas.width;
     ink.height = canvas.height;
     const inkCtx = ink.getContext('2d');
     if (!inkCtx) return;
     inkCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    inkCtx.scale(scale, scale);
     for (const stroke of strokes) paintStroke(inkCtx, stroke);
     if (current.current) paintStroke(inkCtx, current.current);
     ctx.drawImage(ink, 0, 0, rect.width, rect.height);
@@ -87,9 +107,10 @@ export function DrawingCanvas({
 
   function pointFromEvent(event: PointerEvent<HTMLCanvasElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
+    const scale = inkScale(rect, bounds);
     return {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
+      x: Math.max(0, Math.min(rect.width, event.clientX - rect.left)) / scale,
+      y: Math.max(0, Math.min(rect.height, event.clientY - rect.top)) / scale,
       pressure: event.pressure || 0.5,
     };
   }
@@ -103,49 +124,69 @@ export function DrawingCanvas({
       </div>
       <div className="flex flex-wrap gap-2">
         {(['pen', 'highlighter', 'eraser'] as Tool[]).map((item) => (
-          <button key={item} className={`btn ${tool === item ? 'btn-primary' : ''}`} onClick={() => setTool(item)}>
+          <button
+            key={item}
+            className={`btn ${tool === item ? 'btn-primary' : ''}`}
+            onClick={() => setTool(item)}
+          >
             {item}
           </button>
         ))}
-        <input type="color" value={color} onChange={(event) => setColor(event.target.value)} aria-label="Stroke color" />
+        <input
+          type="color"
+          value={color}
+          onChange={(event) => setColor(event.target.value)}
+          aria-label="Stroke color"
+        />
         <label className="flex items-center gap-2 text-sm">
           Width
-          <input type="range" min={1} max={24} value={width} onChange={(event) => setWidth(Number(event.target.value))} />
+          <input
+            type="range"
+            min={1}
+            max={24}
+            value={width}
+            onChange={(event) => setWidth(Number(event.target.value))}
+          />
         </label>
-        <select className="input w-auto" value={background} onChange={(event) => setBackground(event.target.value as typeof background)}>
+        <select
+          className="input w-auto"
+          value={background}
+          onChange={(event) => {
+            dirty.current = true;
+            setBackground(event.target.value as typeof background);
+          }}
+        >
           <option value="blank">Blank</option>
           <option value="grid">Grid</option>
           <option value="lined">Lined</option>
         </select>
         <button
           className="btn"
+          disabled={!strokes.length}
           onClick={() => {
-            setStrokes((currentStrokes) => {
-              const last = currentStrokes.at(-1);
-              if (!last) return currentStrokes;
-              setRedo((items) => [...items, last]);
-              return currentStrokes.slice(0, -1);
-            });
+            dirty.current = true;
+            setRedo([...redo, strokes[strokes.length - 1]]);
+            setStrokes(strokes.slice(0, -1));
           }}
         >
           Undo
         </button>
         <button
           className="btn"
+          disabled={!redo.length}
           onClick={() => {
-            setRedo((items) => {
-              const last = items.at(-1);
-              if (!last) return items;
-              setStrokes((currentStrokes) => [...currentStrokes, last]);
-              return items.slice(0, -1);
-            });
+            dirty.current = true;
+            setStrokes([...strokes, redo[redo.length - 1]]);
+            setRedo(redo.slice(0, -1));
           }}
         >
           Redo
         </button>
         <button
           className="btn"
+          disabled={!strokes.length && !redo.length}
           onClick={() => {
+            dirty.current = true;
             setStrokes([]);
             setRedo([]);
           }}
@@ -156,8 +197,10 @@ export function DrawingCanvas({
       <div className="canvas-wrap">
         <canvas
           ref={canvasRef}
+          aria-label={spec.title ?? 'Drawing canvas'}
           className="h-[360px] w-full"
           onPointerDown={(event) => {
+            if (!ready || !event.isPrimary) return;
             event.currentTarget.setPointerCapture(event.pointerId);
             current.current = {
               tool,
@@ -168,12 +211,17 @@ export function DrawingCanvas({
             draw();
           }}
           onPointerMove={(event) => {
-            if (!current.current) return;
+            if (!current.current || !event.isPrimary) return;
             current.current.points.push(pointFromEvent(event));
             draw();
           }}
-          onPointerUp={() => {
-            if (!current.current) return;
+          onPointerCancel={() => {
+            current.current = null;
+            draw();
+          }}
+          onPointerUp={(event) => {
+            if (!current.current || !event.isPrimary) return;
+            dirty.current = true;
             const finished = current.current;
             current.current = null;
             setRedo([]);
@@ -229,7 +277,8 @@ function paintStroke(ctx: CanvasRenderingContext2D, stroke: DrawingStroke) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.lineWidth = stroke.width;
-  const ink = stroke.color === '#1f1b16' || stroke.color === '#f3eee6' ? defaultPenColor() : stroke.color;
+  const ink =
+    stroke.color === '#1f1b16' || stroke.color === '#f3eee6' ? defaultPenColor() : stroke.color;
   if (stroke.tool === 'eraser') {
     ctx.globalCompositeOperation = 'destination-out';
     ctx.strokeStyle = 'rgba(0,0,0,1)';

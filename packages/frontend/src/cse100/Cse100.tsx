@@ -209,7 +209,7 @@ export function Cse100() {
     <main className="cse">
       <div className="trace-tools">
         <Link to="/">← Library</Link>
-        <span>CSE 100 &nbsp; / &nbsp; {passed.filter(Boolean).length} of 3 checks passed</span>
+        <span>Foundations · {passed.filter(Boolean).length} of 3 checks passed</span>
       </div>
       <nav aria-label="CSE 100 labs">
         {labs.map((item, i) => (
@@ -241,8 +241,8 @@ export function Cse100() {
         <summary>Course sources &amp; scope</summary>
         <p className="muted my-3">
           Independent UC San Diego study guide. These three original labs follow selected textbook
-          topics. The Winter 2027 lesson order and assessments are unconfirmed. Practice papers are
-          from earlier offerings.
+          topics. The Winter 2027 lesson order and assessments are unconfirmed. Practice papers are from
+          earlier offerings.
         </p>
         {sources.map(([title, url]) => (
           <a key={url} className="block my-2" href={url} target="_blank" rel="noreferrer">

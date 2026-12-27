@@ -1,5 +1,5 @@
 type Direction = 'left' | 'right' | 'stay' | 'null';
-type Read<T> = (key: number, node: number) => T;
+type Read<T> = (key: number, node: number, comparisons?: string[]) => T;
 type Expression =
   | { type: 'number'; read: Read<number> }
   | { type: 'condition'; read: Read<boolean> }
@@ -77,7 +77,8 @@ export function compileExpression(source: string): Read<Direction> {
 
   function expression(): Expression {
     const left = atom();
-    const compare = comparisons.get(tokens[index]);
+    const operator = tokens[index];
+    const compare = comparisons.get(operator);
     let test = left;
     if (compare) {
       index++;
@@ -85,7 +86,16 @@ export function compileExpression(source: string): Read<Direction> {
       if (left.type !== 'number' || right.type !== 'number') {
         fail('Compare two numbers. Use key for the target and p->key for the current value.');
       }
-      test = { type: 'condition', read: (k, n) => compare(left.read(k, n), right.read(k, n)) };
+      test = {
+        type: 'condition',
+        read: (k, n, trace) => {
+          const a = left.read(k, n);
+          const b = right.read(k, n);
+          const result = compare(a, b);
+          trace?.push(`${a} ${operator} ${b} → ${result}`);
+          return result;
+        },
+      };
     }
     if (tokens[index] === '=') {
       fail('The editor supplies p = already. Use == to compare two values.');
@@ -95,7 +105,10 @@ export function compileExpression(source: string): Read<Direction> {
     const yes = pointer(expression());
     if (!take(':')) fail('Add : and the pointer to use when the condition is false.');
     const no = pointer(expression());
-    return { type: 'pointer', read: (k, n) => (test.read(k, n) ? yes : no)(k, n) };
+    return {
+      type: 'pointer',
+      read: (k, n, trace) => (test.read(k, n, trace) ? yes : no)(k, n, trace),
+    };
   }
 
   if (!tokens.length) fail('Enter a pointer or a comparison with two pointer choices.');

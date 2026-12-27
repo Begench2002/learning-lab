@@ -1,33 +1,28 @@
 .bst {
-  --violet: #5145cd;
-  --lilac: #efedff;
-  --bright: #5545d6;
-  --mint: #087a5d;
-  --soft: #eff8f6;
-  --graph: #f5f6fc;
-  --grid: #dadff0;
-  --graphline: #a1abc3;
-  --dim: #747e98;
-  --amber: #a1410e;
+  --bright: #075f48;
+  --mint: #146a38;
+  --soft: #e4f3df;
+  --graph: #f3f5eb;
+  --grid: #cfdacd;
+  --graphline: #7b9688;
+  --dim: #5f746b;
+  --amber: var(--warn);
   --sand: #fff1dd;
-  --inkcode: #242b49;
-  --shadow-sm: 0 4px 16px #18235406;
-  max-width: 1170px;
+  --shadow-sm: var(--shadow);
+  width: var(--page-width);
   margin: auto;
-  padding: 22px clamp(14px, 3.4vw, 38px) 70px;
-  font-size: 15px;
+  padding: 22px 0 70px;
+  font-size: 16px;
   line-height: 1.55;
 }
 .dark .bst {
-  --violet: #bcb7ff;
-  --lilac: #312961;
-  --mint: #77e9c0;
-  --soft: #143e3b;
-  --graph: #151c30;
-  --grid: #30394d;
-  --graphline: #8a95b4;
-  --dim: #99a4bd;
-  --amber: #ffbc75;
+  --bright: #086248;
+  --mint: #9aea95;
+  --soft: #183f29;
+  --graph: #172d28;
+  --grid: #35514a;
+  --graphline: #789c8d;
+  --dim: #a4bbb3;
   --sand: #44291d;
 }
 .bst button,
@@ -44,7 +39,7 @@
 }
 .bst button:focus-visible,
 .bst input:focus-visible {
-  outline: 3px solid var(--violet);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 .bst-row,
@@ -79,7 +74,7 @@
 .bst-bread a,
 .bst-bottom a,
 .bst .bst-text {
-  color: var(--violet);
+  color: var(--accent);
   font-weight: 600;
 }
 .bst .bst-text {
@@ -96,18 +91,18 @@
 .bst h1 {
   font-size: clamp(29px, 3.1vw, 42px);
   line-height: 1.15;
-  font-weight: 720;
+  font-weight: 500;
   letter-spacing: -0.047em;
 }
 .bst nav {
   gap: 3px;
   border: 1px solid var(--line);
   padding: 4px;
-  border-radius: 15px;
+  border-radius: 8px;
   background: var(--surface);
 }
 .bst nav button {
-  border-radius: 11px;
+  border-radius: 5px;
   padding: 8px 14px;
   gap: 7px;
   font-size: 14px;
@@ -115,8 +110,8 @@
   color: var(--muted);
 }
 .bst nav button[aria-current] {
-  background: var(--lilac);
-  color: var(--violet);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .bst nav button span {
   display: grid;
@@ -144,7 +139,7 @@
   min-width: 0;
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
-  border-radius: 22px;
+  border-radius: 10px;
   background: var(--surface);
 }
 .bst-board {
@@ -176,12 +171,12 @@
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: var(--violet);
-  border: 2px solid var(--violet);
+  background: var(--accent);
+  border: 2px solid var(--accent);
   box-shadow: inset 0 0 0 3px var(--surface);
 }
 .bst-boardbar code {
-  color: var(--violet);
+  color: var(--accent);
   font-weight: 640;
 }
 .bst-plot {
@@ -200,7 +195,7 @@
   transition: stroke 0.28s;
 }
 .bst-plot line.taken {
-  stroke: var(--violet);
+  stroke: var(--accent);
   stroke-width: 3;
 }
 .bst-plot line.dim {
@@ -240,9 +235,9 @@
   box-shadow: none;
 }
 .bst .bst-node.seen {
-  border-color: var(--violet);
-  background: var(--lilac);
-  color: var(--violet);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .bst .bst-node.correct {
   background: var(--soft);
@@ -253,7 +248,7 @@
   background: var(--bright);
   color: #fff;
   border-color: var(--bright);
-  box-shadow: 0 0 0 7px #756aff2b;
+  box-shadow: 0 0 0 7px #49aa852b;
 }
 .bst .bst-node.bad {
   border-color: var(--amber);
@@ -267,7 +262,7 @@
   display: grid;
   place-items: center;
   border: 2px solid var(--graph);
-  background: #1f2545;
+  background: #15312c;
   color: #fff;
   font-size: 13px;
   width: 24px;
@@ -283,14 +278,14 @@
 .bst-empty code,
 .bst-null {
   font-weight: 660;
-  color: var(--violet);
+  color: var(--accent);
 }
 .bst-null {
   position: absolute;
   right: 6%;
   bottom: 7%;
   font-family: monospace;
-  background: var(--lilac);
+  background: var(--accent-soft);
   padding: 5px 10px;
   border-radius: 8px;
 }
@@ -330,13 +325,13 @@
 }
 .bst-guide h2 {
   font-size: clamp(23px, 2.3vw, 31px);
-  font-weight: 690;
+  font-weight: 500;
   line-height: 1.16;
   letter-spacing: -0.04em;
   margin-top: 8px;
 }
 .bst-eyebrow {
-  color: var(--violet);
+  color: var(--accent);
   font-size: 12px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -359,8 +354,8 @@
 }
 .bst-rule div {
   padding: 12px 9px;
-  background: var(--lilac);
-  color: var(--violet);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 13px;
   border-radius: 12px;
   text-align: center;
@@ -385,7 +380,7 @@
   font-weight: 610;
   font-size: 14px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: 5px;
   padding: 9px 15px;
   background: var(--surface);
   color: var(--ink);
@@ -400,8 +395,8 @@
 }
 .bst-choices button {
   flex: 1;
-  color: var(--violet);
-  background: var(--lilac);
+  color: var(--accent);
+  background: var(--accent-soft);
   border: 1px solid transparent;
 }
 .bst .bst-answer-option {
@@ -409,8 +404,8 @@
   margin-top: 10px;
 }
 .bst .bst-answer-option[aria-pressed='true'] {
-  background: var(--lilac);
-  border-color: var(--violet);
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 .bst .bst-err {
   color: var(--amber);
@@ -426,7 +421,7 @@
   font-size: 20px;
 }
 .bst-mentor h2 span {
-  color: var(--violet);
+  color: var(--accent);
 }
 .bst-mentor select {
   background: var(--bg-elevated);
@@ -451,13 +446,13 @@
   flex: 1;
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: 5px;
   min-height: 45px;
   padding: 8px 13px;
 }
 .bst-answer {
   display: grid;
-  grid-template-columns: 2fr minmax(220px, 1fr);
+  grid-template-columns: 1.4fr minmax(250px, 1fr);
   gap: 18px;
   align-items: center;
   margin: 10px 0;
@@ -469,9 +464,34 @@
   color: var(--ink);
 }
 .bst-answer small {
-  color: var(--violet);
+  color: var(--accent);
   font-weight: 560;
   overflow-wrap: anywhere;
+}
+.bst-inspect {
+  min-width: 0;
+  background: var(--graph);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.bst-snapshot {
+  padding: 6px 14px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.bst-snapshot code,
+.bst-snapshot strong {
+  display: block;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.bst-snapshot code:first-of-type {
+  font-size: 13px;
+  padding: 8px;
+  background: #152823;
+  color: #f4f6ec;
+  border-radius: 4px;
 }
 .bst-lens {
   text-align: center;
@@ -506,7 +526,7 @@
 .bst-meter i {
   height: 8px;
   width: 12px;
-  background: var(--violet);
+  background: var(--accent);
   border-radius: 2px;
 }
 .bst-bottom {
@@ -523,8 +543,8 @@
   margin: 0;
 }
 .bst-editor {
-  background: #151c32;
-  color: #edf2ff;
+  background: #152823;
+  color: #f4f6ec;
   padding: 14px 0;
   border-radius: 14px;
   font:
@@ -543,11 +563,11 @@
 }
 .bst-editor i {
   font-style: normal;
-  color: #97a1bf;
+  color: #a4beb3;
   min-width: 14px;
 }
 .bst-editor em {
-  color: #aaafff;
+  color: #ffc284;
   font-style: normal;
 }
 .bst-editor .editable {
@@ -557,17 +577,17 @@
   resize: vertical;
   line-height: 1.3;
   overflow-wrap: anywhere;
-  background: #2c3959;
+  background: #25453e;
   color: #9bf6de;
   min-width: 0;
   flex: 1;
   font: inherit;
   padding: 5px;
-  border: 1px solid #a6b3d2;
+  border: 1px solid #a6cdbc;
   border-radius: 6px;
 }
 .bst-editor .lit {
-  background: #403a76;
+  background: #316253;
 }
 .bst-cases {
   display: grid;
@@ -593,11 +613,11 @@
 }
 @media (hover: hover) {
   .bst button:enabled:hover:not(.bst-text):not(.bst-primary) {
-    border-color: var(--violet);
-    box-shadow: 0 0 0 3px #756aff30;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px #49aa8530;
   }
   .bst .bst-primary:enabled:hover {
-    background: #4336b4;
+    background: #064b38;
   }
 }
 @media (min-width: 901px) {
@@ -639,6 +659,7 @@
     grid-template-columns: 1fr;
     gap: 4px;
   }
+  .bst-custom input,
   .bst-mentor form input,
   .bst-editor textarea {
     font-size: 16px;
@@ -701,8 +722,8 @@
   font-size: 14px;
 }
 .bst-eval {
-  background: var(--lilac);
-  color: var(--violet);
+  background: var(--accent-soft);
+  color: var(--accent);
   padding: 8px 11px;
   border-radius: 10px;
 }
@@ -732,7 +753,7 @@
   overflow-wrap: anywhere;
 }
 .bst-editor textarea:focus-visible {
-  outline: 2px solid #d8d6ff;
+  outline: 2px solid #d8ffde;
 }
 .bst-editor textarea {
   min-height: 3.5em;
