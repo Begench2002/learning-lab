@@ -1,6 +1,22 @@
-export const topics = ['tree', 'hash', 'graph'] as const;
+import {
+  buildAvl,
+  buildHeap,
+  buildHuffman,
+  buildUnionFind,
+  type AdvancedExercise,
+} from './advancedModels';
+
+export const topics = ['tree', 'hash', 'graph', 'avl', 'huffman', 'unionfind', 'heap'] as const;
 export type Topic = (typeof topics)[number];
-export const labels = { tree: 'Tree search', hash: 'Hash tables', graph: 'Shortest paths' };
+export const labels: Record<Topic, string> = {
+  tree: 'Tree search',
+  hash: 'Hash tables',
+  graph: 'Shortest paths',
+  avl: 'AVL rotations',
+  huffman: 'Huffman coding',
+  unionfind: 'Union-Find',
+  heap: 'Binary heap',
+};
 export const stops = ['S', 'A', 'B', 'T'];
 export type Edge = [from: number, to: number, minutes: number];
 export type Slot = number | '×' | null;
@@ -18,6 +34,7 @@ export interface Step extends Question {
   token: string;
   before?: string;
   after?: string;
+  soloWhy?: string;
 }
 interface Task {
   goal: string;
@@ -27,12 +44,14 @@ interface Task {
   instructions: string;
   tokens: string[];
 }
-export type Exercise = Task &
-  (
-    | { topic: 'tree'; nodes: (number | null)[] }
-    | { topic: 'hash'; slots: Slot[] }
-    | { topic: 'graph'; edges: Edge[] }
-  );
+export type Exercise =
+  | (Task &
+      (
+        | { topic: 'tree'; nodes: (number | null)[] }
+        | { topic: 'hash'; slots: Slot[] }
+        | { topic: 'graph'; edges: Edge[] }
+      ))
+  | AdvancedExercise;
 
 const directions = ['Left', 'Right', 'Found'];
 function tree(variant: number): Exercise {
@@ -245,7 +264,15 @@ function graph(variant: number): Exercise {
 }
 
 export const exercise = (topic: Topic, variant = 0): Exercise =>
-  ({ tree, hash, graph })[topic](variant);
+  ({
+    tree,
+    hash,
+    graph,
+    avl: buildAvl,
+    huffman: buildHuffman,
+    unionfind: buildUnionFind,
+    heap: buildHeap,
+  })[topic](variant);
 
 export function freshCase(guided: Exercise, previous?: Exercise) {
   const signature = (task: Exercise) => task.steps.map((s) => s.token).join(',');
@@ -268,7 +295,7 @@ export function gradeSolo(task: Exercise, tokens: string[]) {
         ? index
           ? task.steps[index - 1].why
           : task.quiz.why
-        : task.steps[index].why;
+        : (task.steps[index].soloWhy ?? task.steps[index].why);
   return {
     correct,
     index,
