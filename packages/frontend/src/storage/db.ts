@@ -8,7 +8,13 @@ import {
   type NoteRecord,
   type TutorThread,
   type Workspace,
+  type UploadedMaterial,
 } from '@learning-lab/shared';
+
+type StoredFile = { id: string; workspaceId: string; name: string } & (
+  | { blob: Blob }
+  | { bytes: ArrayBuffer; mimeType: string }
+);
 
 interface LearningLabDb extends DBSchema {
   workspaces: { key: string; value: Workspace };
@@ -18,7 +24,7 @@ interface LearningLabDb extends DBSchema {
   tutor: { key: string; value: TutorThread };
   mastery: { key: string; value: FlashcardMastery & { id: string } };
   preferences: { key: string; value: AppPreferences };
-  files: { key: string; value: { id: string; workspaceId: string; blob: Blob; name: string } };
+  files: { key: string; value: StoredFile };
 }
 
 const DB_NAME = 'learning-lab';
@@ -112,13 +118,27 @@ export async function setLessonCompleted(
   await db.put('progress', record);
 }
 
-export async function getNote(workspaceId: string, lessonId?: string): Promise<NoteRecord | undefined> {
+export async function listNotes(): Promise<NoteRecord[]> {
+  const notes = await (await getDb()).getAll('notes');
+  return notes
+    .filter((note) => note.body.trim())
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export async function getNote(
+  workspaceId: string,
+  lessonId?: string,
+): Promise<NoteRecord | undefined> {
   const db = await getDb();
   const id = lessonId ? `${workspaceId}:${lessonId}` : `${workspaceId}:workspace`;
   return db.get('notes', id);
 }
 
-export async function saveNote(workspaceId: string, body: string, lessonId?: string): Promise<void> {
+export async function saveNote(
+  workspaceId: string,
+  body: string,
+  lessonId?: string,
+): Promise<void> {
   const db = await getDb();
   const id = lessonId ? `${workspaceId}:${lessonId}` : `${workspaceId}:workspace`;
   await db.put('notes', {
@@ -157,7 +177,10 @@ export async function saveTutorThread(thread: TutorThread): Promise<void> {
   await db.put('tutor', thread);
 }
 
-export async function getMastery(workspaceId: string, componentId: string): Promise<FlashcardMastery[]> {
+export async function getMastery(
+  workspaceId: string,
+  componentId: string,
+): Promise<FlashcardMastery[]> {
   const db = await getDb();
   const all = await db.getAll('mastery');
   return all.filter((item) => item.workspaceId === workspaceId && item.componentId === componentId);
@@ -191,11 +214,59 @@ export async function savePreferences(changes: Partial<AppPreferences>): Promise
   await tx.done;
 }
 
-export async function saveUploadedFile(workspaceId: string, file: File): Promise<string> {
+// Store an original and the corresponding local course atomically. Two files can
+// have the same name and size, so use the upload id supplied with this workspace.
+export async function saveCreatedWorkspace(workspace: Workspace, files: File[]) {
+  if (!files.length) return saveWorkspace(workspace);
+  if (
+    files.length !== workspace.uploads.length ||
+    files.some((f, i) => workspace.uploads[i].name !== f.name)
+  ) {
+    throw new Error(
+      'The materials did not match the returned course. Review the files and try again.',
+    );
+  }
+  // Some WebKit stores reject File/Blob values. Read the bytes before the
+  // transaction opens so that a failed read cannot leave an orphaned course.
+  const records = await Promise.all(
+    files.map(async (file, i) => ({
+      id: `${workspace.id}:upload:${workspace.uploads[i].id}`,
+      workspaceId: workspace.id,
+      name: file.name,
+      bytes: await file.arrayBuffer(),
+      mimeType: file.type,
+    })),
+  );
   const db = await getDb();
-  const id = `${workspaceId}:${file.name}:${file.size}`;
-  await db.put('files', { id, workspaceId, blob: file, name: file.name });
-  return id;
+  const tx = db.transaction(['files', 'workspaces'], 'readwrite');
+  await Promise.all([
+    tx.objectStore('workspaces').put({ ...workspace, updatedAt: new Date().toISOString() }),
+    ...records.map((record) => tx.objectStore('files').put(record)),
+    tx.done,
+  ]);
+}
+
+function originalBlob(file: StoredFile) {
+  return 'blob' in file ? file.blob : new Blob([file.bytes], { type: file.mimeType });
+}
+
+export async function getOriginal(
+  workspaceId: string,
+  upload: UploadedMaterial,
+): Promise<Blob | undefined> {
+  const db = await getDb();
+  const exact = await db.get('files', `${workspaceId}:upload:${upload.id}`);
+  if (exact?.workspaceId === workspaceId && exact.name === upload.name) return originalBlob(exact);
+  // Older versions keyed files by name and size. A collision is ambiguous.
+  const prefix = `${workspaceId}:${upload.name}:`;
+  const keys = (await db.getAllKeys('files')).filter(
+    (key) => key.startsWith(prefix) && /^\d+$/.test(key.slice(prefix.length)),
+  );
+  if (keys.length !== 1) return;
+  const item = await db.get('files', keys[0]);
+  return item?.workspaceId === workspaceId && item.name === upload.name
+    ? originalBlob(item)
+    : undefined;
 }
 
 export async function resetDatabaseForTests() {

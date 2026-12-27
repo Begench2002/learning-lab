@@ -40,12 +40,21 @@ export function SortingVisualizer({ spec }: { spec: SortingVisualizerSpec }) {
         <p className="muted text-sm uppercase tracking-wide">Sorting visualizer</p>
         <h3 className="text-xl">{spec.title ?? 'Step-by-step sort'}</h3>
       </div>
-      <div className="flex h-48 items-end gap-2">
+      <div
+        className="sort-bars"
+        role="img"
+        aria-label={`Array: ${frame.array.join(', ')}. ${frame.comparing.length ? (frame.swapped ? 'Updating' : 'Comparing') + ' positions ' + frame.comparing.map((i) => i + 1).join(' and ') + '.' : ''} Settled positions: ${frame.sorted.map((i) => i + 1).join(', ') || 'none'}.`}
+      >
         {frame.array.map((value, barIndex) => {
           const comparing = frame.comparing.includes(barIndex);
           const sorted = frame.sorted.includes(barIndex);
           return (
             <div key={`${barIndex}-${value}`} className="flex h-full flex-1 flex-col justify-end">
+              {comparing && (
+                <span className="sort-indicator" aria-hidden="true">
+                  {frame.swapped ? '↕' : '↓'}
+                </span>
+              )}
               <div
                 className={`bar ${comparing ? (frame.swapped ? 'swap' : 'compare') : ''} ${sorted ? 'sorted' : ''}`}
                 style={{ height: `${(value / max) * 100}%` }}
@@ -56,16 +65,19 @@ export function SortingVisualizer({ spec }: { spec: SortingVisualizerSpec }) {
           );
         })}
       </div>
-      <div className="muted flex flex-wrap gap-3 text-xs">
-        <span>Gold: comparing</span>
-        <span>Red: swap or write</span>
-        <span>Green: settled</span>
+      <div className="sort-legend">
+        <span>Comparing</span>
+        <span>Swap or write</span>
+        <span>Settled</span>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="sort-actions">
         <button className="btn" onClick={() => setPlaying((value) => !value)}>
           {playing ? 'Pause' : 'Play'}
         </button>
-        <button className="btn" onClick={() => setIndex((current) => Math.min(current + 1, frames.length - 1))}>
+        <button
+          className="btn"
+          onClick={() => setIndex((current) => Math.min(current + 1, frames.length - 1))}
+        >
           Step
         </button>
         <button className="btn" onClick={() => reset()}>
@@ -74,14 +86,23 @@ export function SortingVisualizer({ spec }: { spec: SortingVisualizerSpec }) {
         <button className="btn" onClick={() => reset(shuffled(values))}>
           Shuffle
         </button>
-        <select className="input w-auto" value={algorithm} onChange={(event) => { setAlgorithm(event.target.value as typeof algorithm); setIndex(0); }}>
+        <select
+          aria-label="Sorting algorithm"
+          className="input"
+          value={algorithm}
+          onChange={(event) => {
+            setAlgorithm(event.target.value as typeof algorithm);
+            setIndex(0);
+          }}
+        >
           <option value="bubble">Bubble</option>
           <option value="insertion">Insertion</option>
           <option value="selection">Selection</option>
           <option value="merge">Merge</option>
         </select>
         <select
-          className="input w-auto"
+          className="input"
+          aria-label="Starting array"
           onChange={(event) => reset(PRESETS[event.target.value] ?? values)}
           defaultValue="sample"
         >
@@ -102,10 +123,12 @@ export function SortingVisualizer({ spec }: { spec: SortingVisualizerSpec }) {
           className="w-full"
         />
       </label>
-      <div className="grid grid-cols-3 gap-3 text-sm">
-        <div>Step {index + 1} / {frames.length}</div>
-        <div>Comparisons: {frame.comparisons}</div>
-        <div>Swaps / writes: {frame.swaps}</div>
+      <div className="sort-totals">
+        <div>
+          Step {index + 1} / {frames.length}
+        </div>
+        <div>Comparisons {frame.comparisons}</div>
+        <div>Swaps / writes {frame.swaps}</div>
       </div>
     </section>
   );

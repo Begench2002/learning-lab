@@ -1,3 +1,18 @@
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  Circle,
+  ListTree,
+  MessagesSquare,
+  NotebookPen,
+  PencilRuler,
+} from 'lucide-react';
+import { rememberLesson } from '../lib/recent';
+import { NoteEditor } from '../components/NoteEditor';
+import { CourseMaterials } from '../components/CourseMaterials';
+import { classInfo, lessonUrl, workspaceUrl } from '../lib/catalog';
 import { DrawingCanvas } from '../interactive/DrawingCanvas';
 import { PracticeContext, type PracticeHandler } from '../interactive/practice';
 import { useCallback, useRef, useEffect, useLayoutEffect, useMemo, useState } from 'react';
@@ -13,11 +28,9 @@ import { ProvenanceBadge } from '../components/ProvenanceBadge';
 import { StudyPanel } from '../components/StudyPanel';
 import { TutorPanel } from '../components/TutorPanel';
 import {
-  getNote,
   getPreferences,
   getProgress,
   getWorkspace,
-  saveNote,
   savePreferences,
   seedSampleWorkspaces,
   setLessonCompleted,
@@ -43,7 +56,9 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [completed, setCompleted] = useState(false);
   const [progressRows, setProgressRows] = useState<Awaited<ReturnType<typeof getProgress>>>([]);
-  const [note, setNote] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [progressFailed, setProgressFailed] = useState(false);
 
   type Panel = 'outline' | 'tutor';
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -66,27 +81,31 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let active = true;
-    void seedSampleWorkspaces().then(async () => {
-      const [item, rows, saved, prefs] = await Promise.all([
-        getWorkspace(workspaceId),
-        getProgress(workspaceId),
-        getNote(workspaceId, lessonId),
-        getPreferences(),
-      ]);
-      if (!active) return;
-      setWorkspace(item ?? null);
-      setProgressRows(rows);
-      setCompleted(rows.some((row) => row.lessonId === lessonId && row.completed));
-      setNote(saved?.body ?? '');
-      if (window.innerWidth > 1100) {
-        setPanel(prefs.rightPanelOpen ? 'tutor' : prefs.leftPanelOpen ? 'outline' : null);
-      }
-      setLoaded(true);
-    });
+    setLoadFailed(false);
+    void seedSampleWorkspaces()
+      .then(async () => {
+        const [item, rows, prefs] = await Promise.all([
+          getWorkspace(workspaceId),
+          getProgress(workspaceId),
+          getPreferences(),
+        ]);
+        if (!active) return;
+        if (item && findLesson(item, lessonId)) rememberLesson(workspaceId, lessonId);
+        setWorkspace(item ?? null);
+        setProgressRows(rows);
+        setCompleted(rows.some((row) => row.lessonId === lessonId && row.completed));
+        if (window.innerWidth > 1100) {
+          setPanel(prefs.rightPanelOpen ? 'tutor' : prefs.leftPanelOpen ? 'outline' : null);
+        }
+        setLoaded(true);
+      })
+      .catch(() => {
+        if (active) setLoadFailed(true);
+      });
     return () => {
       active = false;
     };
-  }, [workspaceId, lessonId]);
+  }, [workspaceId, lessonId, retry]);
 
   function showPanel(next: Panel | null) {
     setFocusOnOpen(true);
@@ -109,11 +128,31 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
     [workspace, progressRows],
   );
 
+  if (loadFailed)
+    return (
+      <main className="page-width directory">
+        <p role="alert">
+          Couldn’t open your lesson.{' '}
+          <button className="text-link" onClick={() => setRetry((n) => n + 1)}>
+            Try again
+          </button>
+        </p>
+      </main>
+    );
   if (!loaded) return <main className="p-8">Loading lesson…</main>;
   if (!workspace || !found) {
-    return <main className="p-8">Lesson not found.</main>;
+    return (
+      <main className="page-width directory">
+        <h1>Lesson unavailable</h1>
+        <p>This lesson isn’t in the current course outline.</p>
+        <Link className="text-link" to={workspace ? workspaceUrl(workspace.id) : '/'}>
+          Go back
+        </Link>
+      </main>
+    );
   }
 
+  const context = classInfo(workspace);
   const lessons = workspace.chapters.flatMap((chapter) => chapter.lessons);
   const index = lessons.findIndex((lesson) => lesson.id === lessonId);
   return (
@@ -127,12 +166,17 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
       }}
     >
       <div className="tools">
-        <Link to={`/workspace/${workspace.id}`} className="btn no-underline">
-          ← Roadmap
+        <Link
+          to={workspaceUrl(workspace.id)}
+          className="back-link course-back"
+          title={workspace.title}
+        >
+          <ArrowLeft />
+          <span>{workspace.title}</span>
         </Link>
         <ProvenanceBadge provenance={workspace.provenance} />
-        <span className="muted text-sm">
-          {index + 1} / {lessons.length} · {overall}% complete
+        <span className="muted lesson-count">
+          {index + 1} of {lessons.length} · {overall}% complete
         </span>
         <span className="grow" />
         <button
@@ -141,9 +185,11 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
           aria-expanded={panel === 'outline'}
           onClick={() => showPanel(panel === 'outline' ? null : 'outline')}
         >
+          <ListTree />
           Outline &amp; notes
         </button>
         <button className="btn" aria-expanded={pad} onClick={() => setPad(!pad)}>
+          <PencilRuler />
           Scratchpad
         </button>
         <button
@@ -152,6 +198,7 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
           aria-expanded={panel === 'tutor'}
           onClick={() => showPanel(panel === 'tutor' ? null : 'tutor')}
         >
+          <MessagesSquare />
           Ask tutor
         </button>
       </div>
@@ -163,72 +210,51 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
             onClose={() => showPanel(null)}
             focusOnOpen={focusOnOpen}
           >
-            <p className="muted mt-2 text-sm">{workspace.title}</p>
-            <div className="mt-4 space-y-4">
-              {workspace.chapters.map((chapter) => (
-                <div key={chapter.id}>
-                  <div className="flex justify-between gap-2 text-sm">
-                    <strong>{chapter.title}</strong>
-                    <span className="muted shrink-0">
-                      {chapterProgressPercent(chapter, workspace.id, progressRows)}%
+            <div className="lesson-notes">
+              <h3>
+                <NotebookPen />
+                Lesson notes
+              </h3>
+              <NoteEditor workspaceId={workspaceId} lessonId={lessonId} />
+            </div>
+            <div className="outline-list">
+              <h3>
+                <ListTree />
+                Course outline
+              </h3>
+              {workspace.chapters.map((chapter, i) => (
+                <details key={chapter.id} open={chapter.lessons.some((l) => l.id === lessonId)}>
+                  <summary>
+                    <span>
+                      {i + 1}. {chapter.title}
                     </span>
-                  </div>
-                  <div className="mt-2 space-y-1">
-                    {chapter.lessons.map((lesson) => (
+                    <small>{chapterProgressPercent(chapter, workspace.id, progressRows)}%</small>
+                    <ChevronDown />
+                  </summary>
+                  {chapter.lessons.map((lesson) => {
+                    const done = progressRows.some(
+                      (row) => row.lessonId === lesson.id && row.completed,
+                    );
+                    return (
                       <Link
                         key={lesson.id}
-                        to={`/workspace/${workspace.id}/lesson/${lesson.id}`}
-                        className="block rounded-xl px-2 py-1 no-underline"
-                        style={{
-                          color: 'var(--ink)',
-                          background: lesson.id === lessonId ? 'var(--accent-soft)' : 'transparent',
-                        }}
+                        to={lessonUrl(workspace.id, lesson.id)}
+                        aria-current={lesson.id === lessonId ? 'page' : undefined}
                       >
+                        {done ? <CheckCircle2 aria-label="Completed" /> : <Circle />}
                         {lesson.title}
                       </Link>
-                    ))}
-                  </div>
-                </div>
+                    );
+                  })}
+                </details>
               ))}
             </div>
-            <div className="mt-6">
-              <h3 className="text-lg">Notes</h3>
-              <textarea
-                className="textarea mt-2 min-h-32"
-                value={note}
-                aria-label="Lesson notes"
-                onChange={(event) => {
-                  setNote(event.target.value);
-                  void saveNote(workspaceId, event.target.value, lessonId);
-                }}
-              />
-            </div>
-            <div className="mt-6">
-              <h3 className="text-lg">Resources</h3>
-              <ul className="mt-2 space-y-2 text-sm">
-                {workspace.uploads.map((upload) => (
-                  <li key={upload.id}>{upload.name}</li>
-                ))}
-                {workspace.links.map((link) => (
-                  <li key={link.id}>
-                    <a href={link.url} target="_blank" rel="noreferrer">
-                      {link.title || link.url}
-                    </a>
-                  </li>
-                ))}
-                {workspace.sources.map((source) => (
-                  <li key={source.id}>
-                    <a href={source.url} target="_blank" rel="noreferrer">
-                      {source.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <CourseMaterials workspace={workspace} />
           </StudyPanel>
         )}
 
         <section className="lesson-stage">
+          {context && <p className="class-context">{context}</p>}
           {pad && (
             <DrawingCanvas
               workspaceId={workspaceId}
@@ -252,35 +278,53 @@ function LessonSession({ workspaceId, lessonId }: { workspaceId: string; lessonI
               }}
             />
           </PracticeContext.Provider>
-          <label className="mt-6 flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={completed}
-              onChange={(event) => {
-                const next = event.target.checked;
-                setCompleted(next);
-                void setLessonCompleted(workspace.id, lessonId, next)
-                  .then(() => getProgress(workspaceId))
-                  .then(setProgressRows);
-              }}
-            />
-            Mark lesson complete
-          </label>
-          <nav className="mt-5 flex flex-wrap justify-between gap-2" aria-label="Lesson navigation">
-            {index > 0 && (
-              <Link className="btn" to={`/workspace/${workspaceId}/lesson/${lessons[index - 1].id}`}>
-                ← Previous
-              </Link>
-            )}
-            {lessons[index + 1] && (
-              <Link
-                className="btn btn-primary"
-                to={`/workspace/${workspaceId}/lesson/${lessons[index + 1].id}`}
-              >
-                Next lesson →
-              </Link>
-            )}
-          </nav>
+          <div className="lesson-finish">
+            <label>
+              <input
+                type="checkbox"
+                checked={completed}
+                onChange={(event) => {
+                  const next = event.target.checked;
+                  setCompleted(next);
+                  void setLessonCompleted(workspace.id, lessonId, next)
+                    .then(() => getProgress(workspaceId))
+                    .then((rows) => {
+                      setProgressRows(rows);
+                      setProgressFailed(false);
+                    })
+                    .catch(() => {
+                      setCompleted(!next);
+                      setProgressFailed(true);
+                    });
+                }}
+              />
+              Mark lesson complete
+            </label>
+            {progressFailed && <p role="alert">Couldn’t update progress. Try again.</p>}
+            <nav aria-label="Lesson navigation">
+              {index > 0 && (
+                <Link className="btn" to={lessonUrl(workspaceId, lessons[index - 1].id)}>
+                  <ArrowLeft />
+                  Previous
+                </Link>
+              )}
+              {lessons[index + 1] && (
+                <Link
+                  className="btn btn-primary"
+                  to={lessonUrl(workspaceId, lessons[index + 1].id)}
+                >
+                  Next lesson
+                  <ArrowRight />
+                </Link>
+              )}
+              {!lessons[index + 1] && (
+                <Link className="btn btn-primary" to={workspaceUrl(workspace.id)}>
+                  Review course
+                  <ArrowRight />
+                </Link>
+              )}
+            </nav>
+          </div>
         </section>
 
         <TutorPanel

@@ -1,382 +1,251 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { localValue, saveLocal } from '../storage/local';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  computerArchitectureWorkspace,
-  sanskritWorkspace,
-  type Personalization,
-} from '@learning-lab/shared';
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Braces,
+  ChevronRight,
+  Clock3,
+  Cpu,
+  GraduationCap,
+  Languages,
+  LayoutGrid,
+  List,
+  Network,
+  type LucideIcon,
+} from 'lucide-react';
+import plane from '../art/flight.svg';
+import { GoalComposer } from '../components/GoalComposer';
+import { CourseArt } from '../components/CourseArt';
 import { ProvenanceBadge } from '../components/ProvenanceBadge';
-import { Arrow, LessonArt, Sunrise } from '../components/Signal';
-import { readBst } from '../cse100/bst/storage';
-import { createLearningWorkspace } from '../lib/api';
-import { learningPath, resumePath } from '../lib/learningPath';
-import {
-  listProgress,
-  listWorkspaces,
-  saveUploadedFile,
-  saveWorkspace,
-  seedSampleWorkspaces,
-} from '../storage/db';
+import { cseProgress, sectionFor, cseTitle, cseActivities } from '../cse100/course';
+import { recentStudy } from '../lib/recent';
+import { classInfo, lessonUrl, useCatalog, workspaceUrl, type Path } from '../lib/catalog';
 
-const SAMPLES = [
+const shortcuts = [
   {
-    subject: 'bits',
-    title: 'Computer architecture',
-    description: 'Build a number from bits',
-    workspaceId: computerArchitectureWorkspace.id,
-    lessonId: 'ca-l1',
+    id: 'sample-computer-architecture',
+    lesson: 'ca-l1',
+    title: 'Build a number from bits',
+    icon: Cpu,
+    style: 'purple',
   },
   {
-    subject: 'vowels',
-    title: 'Sanskrit',
-    description: 'Meet the first two vowels',
-    workspaceId: sanskritWorkspace.id,
-    lessonId: 'sa-l1',
+    id: 'sample-sanskrit',
+    lesson: 'sa-l1',
+    title: 'Meet the first two vowels',
+    icon: Languages,
+    style: 'orange',
   },
-] as const;
-
-const EXAMPLES = [
-  'Teach me computer architecture from scratch',
-  'I want to learn Sanskrit',
-  'Help me understand machine learning',
-  'Teach me how the human heart works',
 ];
 
-export function HomePage() {
-  const navigate = useNavigate();
-  const [topic, setTopic] = useState('');
-  const [personalizationOpen, setPersonalizationOpen] = useState(false);
-  const [personalization, setPersonalization] = useState<Personalization>({});
-  const [links, setLinks] = useState('');
-  const [files, setFiles] = useState<File[]>([]);
-  const [paths, setPaths] = useState<ReturnType<typeof learningPath>[] | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [reload, setReload] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [hasDraft] = useState(() => Boolean(readBst('expression')?.trim()));
-
-  useEffect(() => {
-    let active = true;
-    setLoadFailed(false);
-    async function refresh() {
-      await seedSampleWorkspaces();
-      const [items, progress] = await Promise.all([listWorkspaces(), listProgress()]);
-      if (active) setPaths(items.map((item) => learningPath(item, progress)));
-    }
-    void refresh().catch(() => {
-      if (active) setLoadFailed(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, [reload]);
-
-  const resume = paths && resumePath(paths);
-  const next = resume?.remaining[0];
-  const canStart = topic.trim().length > 0 || files.length > 0 || links.trim().length > 0;
-
-  async function start() {
-    if (!canStart || busy) return;
-    if (
-      !files.length &&
-      !links.trim() &&
-      !Object.values(personalization).some(Boolean) &&
-      /^(ucsd\s+)?cse\s*100$/i.test(topic.trim())
-    ) {
-      navigate('/cse100/bst');
-      return;
-    }
-    setBusy(true);
-    setError('');
-    try {
-      const documents = await Promise.all(
-        files.map(async (file) => ({
-          name: file.name,
-          mimeType: file.type || 'application/octet-stream',
-          textExcerpt:
-            file.type.startsWith('text/') || file.name.endsWith('.md') ? await file.text() : undefined,
-        })),
-      );
-      const requestTopic =
-        topic.trim() || documents[0]?.name || links.trim().split('\n')[0] || 'Uploaded materials';
-      const workspace = await createLearningWorkspace({
-        topic: requestTopic,
-        personalization,
-        links: links
-          .split('\n')
-          .map((item) => item.trim())
-          .filter(Boolean),
-        documents,
-      });
-      await saveWorkspace(workspace);
-      for (const file of files) {
-        await saveUploadedFile(workspace.id, file);
-      }
-      navigate(`/workspace/${workspace.id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not start a workspace');
-    } finally {
-      setBusy(false);
-    }
-  }
-
+function CourseCard({ path }: { path?: Path }) {
+  const section = sectionFor();
+  const { checked } = cseProgress();
+  const id = path?.workspace.id ?? 'cse100';
+  const title = path?.workspace.title ?? cseTitle;
+  const minutes = path?.lessons.reduce((n, lesson) => n + lesson.estimatedMinutes, 0) ?? 0;
+  const details = path ? classInfo(path.workspace) : section.instructor + ' · ' + section.term;
+  const progress = path ? path.done.size : checked.length;
+  const total = path ? path.lessons.length : 3;
   return (
-    <main className="library">
-      {resume ? (
-        <Link
-          className="return-link"
-          to={
-            next
-              ? `/workspace/${resume.workspace.id}/lesson/${next.id}`
-              : `/workspace/${resume.workspace.id}`
-          }
-        >
-          <span className="small-label">{next ? 'Next lesson' : 'Course complete'}</span>
-          <strong>{next?.title ?? resume.workspace.title}</strong>
-          <span>
-            {next ? 'Open lesson' : 'Review lessons'} <Arrow />
-          </span>
-        </Link>
-      ) : (
-        paths &&
-        hasDraft && (
-          <Link className="return-link" to="/cse100/bst">
-            <span className="small-label">Saved draft</span>
-            <strong>CSE 100 · C++</strong>
-            <span>
-              Open tree search <Arrow />
+    <Link className="course-card" to={path ? workspaceUrl(id) : '/cse100'}>
+      <CourseArt id={id} title={title} />
+      <div className="course-preview">
+        <div className="course-category">
+          {path ? (
+            <ProvenanceBadge provenance={path.workspace.provenance} />
+          ) : (
+            <span className="school">
+              <GraduationCap />
+              UC San Diego · CSE {section.number}
             </span>
-          </Link>
-        )
-      )}
-      <div className="library-intro">
-        <section className="composer">
-          <div className="study-label small-label">
-            <Sunrise />
-            Independent study
-          </div>
-          <h1>
-            What would you
-            <br /> like to <em>learn?</em>
-          </h1>
-          <div className="goal-box">
-            <textarea
-              aria-label="Learning goal"
-              placeholder="A topic, a question, or a goal…"
-              value={topic}
-              disabled={busy}
-              onChange={(event) => setTopic(event.target.value)}
-            />
-            <div className="goal-actions">
-              <button
-                className="btn btn-primary"
-                disabled={!canStart || busy}
-                onClick={() => void start()}
-              >
-                {busy ? 'Preparing…' : 'Start learning'} <Arrow />
-              </button>
-              <button
-                className="add-materials"
-                aria-controls="materials"
-                aria-expanded={personalizationOpen}
-                onClick={() => setPersonalizationOpen((value) => !value)}
-              >
-                <svg
-                  className="arrow"
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                >
-                  <path d="M20 11 11 20a6 6 0 0 1-8-9l10-9a4 4 0 0 1 6 6L9 17a2 2 0 0 1-3-3l9-8" />
-                </svg>
-                {personalizationOpen
-                  ? 'Hide options'
-                  : files.length || links.trim()
-                    ? 'Edit materials'
-                    : 'Add materials'}
-              </button>
-            </div>
-          </div>
-          {busy && (
-            <p role="status" className="muted mt-2">
-              Preparing your workspace…
-            </p>
           )}
-          {error && (
-            <p role="alert" className="mt-2" style={{ color: 'var(--warn)' }}>
-              {error}
-            </p>
+          <ArrowUpRight />
+        </div>
+        <h3>{title}</h3>
+        {details && <p className="course-context">{details}</p>}
+        <div className="course-stats">
+          {progress > 0 ? (
+            <>
+              <progress
+                value={progress}
+                max={total}
+                aria-label={path ? 'Lessons complete' : 'Foundation checks passed'}
+              />
+              {progress}/{total} {path ? 'lessons' : 'checks'}
+            </>
+          ) : path ? (
+            <>
+              <span>
+                <BookOpen />
+                {total} {total === 1 ? 'lesson' : 'lessons'}
+              </span>
+              {!!minutes && (
+                <span>
+                  <Clock3 />
+                  {formatMinutes(minutes)}
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              <span>
+                <BookOpen />
+                {cseActivities.length} activities
+              </span>
+              <span>Independent guide</span>
+            </>
           )}
-          <fieldset id="materials" disabled={busy} hidden={!personalizationOpen} className="materials">
-            <legend>Materials and preferences</legend>
-            <label className="text-sm sm:col-span-2">
-              Website links, one per line
-              <textarea
-                className="textarea mt-1 min-h-20"
-                value={links}
-                onChange={(event) => setLinks(event.target.value)}
-              />
-            </label>
-            <label className="text-sm sm:col-span-2">
-              Attach PDFs, slides, syllabuses, homework, textbooks, or notes
-              <input
-                className="mt-2 block"
-                type="file"
-                multiple
-                onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
-              />
-            </label>
-            {files.length > 0 && (
-              <p className="muted text-sm sm:col-span-2">{files.map((file) => file.name).join(', ')}</p>
-            )}
-            <p className="sm:col-span-2">Personalize your workspace (optional)</p>
-            {(
-              [
-                ['university', 'University'],
-                ['courseName', 'Course name'],
-                ['professor', 'Professor'],
-                ['academicTerm', 'Academic term'],
-                ['knowledgeLevel', 'Current knowledge level'],
-                ['studyTime', 'Available study time'],
-              ] as const
-            ).map(([key, label]) => (
-              <label key={key} className="text-sm">
-                {label}
-                <input
-                  className="input mt-1"
-                  placeholder={label}
-                  value={personalization[key] ?? ''}
-                  onChange={(event) =>
-                    setPersonalization((current) => ({ ...current, [key]: event.target.value }))
-                  }
-                />
-              </label>
-            ))}
-            <label className="text-sm sm:col-span-2">
-              Learning objectives
-              <textarea
-                className="textarea mt-1 min-h-20"
-                value={personalization.learningObjectives ?? ''}
-                onChange={(event) =>
-                  setPersonalization((current) => ({
-                    ...current,
-                    learningObjectives: event.target.value,
-                  }))
-                }
-              />
-            </label>
-            <details className="sm:col-span-2">
-              <summary>Try an example goal</summary>
-              {EXAMPLES.map((example) => (
-                <button
-                  key={example}
-                  className="btn mt-2 block text-left"
-                  onClick={() => setTopic(example)}
-                >
-                  {example}
-                </button>
-              ))}
-            </details>
-          </fieldset>
-        </section>
+        </div>
+      </div>
+    </Link>
+  );
+}
 
-        <section className="lesson-index" aria-labelledby="open-lesson">
-          <h2 id="open-lesson">Open a lesson</h2>
-          {paths &&
-            SAMPLES.map(({ subject, title, description, workspaceId, lessonId }, index) => {
-              const path = paths.find(({ workspace }) => workspace.id === workspaceId);
-              const available = path?.lessons.some((lesson) => lesson.id === lessonId);
-              const roadmap = `/workspace/${workspaceId}`;
+function formatMinutes(minutes: number) {
+  if (minutes < 60) return minutes + ' min';
+  return Math.floor(minutes / 60) + ' hr' + (minutes % 60 ? ' ' + (minutes % 60) + ' min' : '');
+}
+
+function QuickLink({
+  to,
+  title,
+  course,
+  icon: Icon,
+  style,
+}: {
+  to: string;
+  title: string;
+  course: string;
+  style: string;
+  icon: LucideIcon;
+}) {
+  return (
+    <Link to={to} className="quick-link">
+      <span className={'small-icon ' + style}>
+        <Icon />
+      </span>
+      <span>
+        <small>{course}</small>
+        <strong>{title}</strong>
+      </span>
+      <ChevronRight />
+    </Link>
+  );
+}
+
+function Resume({ study }: { study: NonNullable<ReturnType<typeof recentStudy>> }) {
+  return (
+    <Link to={study.url} className="resume-link">
+      <small>
+        {study.label}
+        {study.course !== study.title ? ' · ' + study.course : ''}
+      </small>
+      <h1>{study.title}</h1>
+      <span className="btn btn-primary">
+        {study.action}
+        <ArrowRight />
+      </span>
+      <img src={plane} alt="" />
+    </Link>
+  );
+}
+
+export function HomePage() {
+  const { paths, error, reload } = useCatalog();
+  const [list, setList] = useState(() => localValue('learning-lab:list') === 'yes');
+  const custom = paths?.filter((p) => p.workspace.provenance !== 'sample');
+  const samples = paths?.filter((p) => p.workspace.provenance === 'sample');
+  const study = paths && recentStudy(paths);
+  return (
+    <main className="library page-width">
+      <div className={study ? 'returning' : undefined}>
+        {study && <Resume study={study} />}
+        <GoalComposer returning={!!study} />
+      </div>
+      <section aria-labelledby="courses">
+        <div className="section-header">
+          <h2 id="courses">My courses</h2>
+          <div role="group" className="view-switch" aria-label="Course view">
+            {[false, true].map((value) => {
+              const Icon = value ? List : LayoutGrid;
+              const label = value ? 'List view' : 'Grid view';
               return (
-                <Link
-                  className="lesson-choice"
-                  key={subject}
-                  to={available ? `${roadmap}/lesson/${lessonId}` : roadmap}
+                <button
+                  key={label}
+                  type="button"
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={list === value}
+                  onClick={() => {
+                    setList(value);
+                    saveLocal('learning-lab:list', value ? 'yes' : 'no');
+                  }}
                 >
-                  <span className="small-label" aria-hidden="true">
-                    0{index + 1}
-                  </span>
-                  <span className="lesson-art" aria-hidden="true">
-                    <LessonArt subject={subject} />
-                  </span>
-                  <span>
-                    <strong>{title}</strong>
-                    {available ? description : 'Open edited roadmap'}
-                  </span>
-                  <Arrow />
-                </Link>
+                  <Icon />
+                </button>
               );
             })}
-          {!paths && !loadFailed && <p className="muted py-4">Opening your library…</p>}
-          {loadFailed && (
-            <div role="alert" className="py-4">
-              <p>Couldn’t read saved lessons. Check that this browser allows local storage.</p>
-              <button className="btn mt-2" onClick={() => setReload((value) => value + 1)}>
-                Try again
-              </button>
-            </div>
-          )}
-          <Link className="lesson-choice" to="/cse100/bst">
-            <span className="small-label" aria-hidden="true">
-              03
-            </span>
-            <span className="lesson-art" aria-hidden="true">
-              <LessonArt subject="tree" />
-            </span>
-            <span>
-              <strong>CSE 100</strong>Debug a tree search in C++
-            </span>
-            <Arrow />
-          </Link>
-          <Link className="lesson-choice" to="/cse100/practice">
-            <span className="small-label" aria-hidden="true">
-              04
-            </span>
-            <span className="lesson-art" aria-hidden="true">
-              <svg viewBox="0 0 100 84" fill="var(--bg)" stroke="currentColor" strokeWidth="2">
-                <path d="M13 42 50 13 87 42 50 71ZM50 13V71" fill="none" />
-                <path
-                  d="M13 42 50 71 50 13 87 42"
-                  fill="none"
-                  stroke="var(--sun)"
-                  strokeWidth="3"
-                />
-                <circle cx="13" cy="42" r="10" fill="currentColor" />
-                <circle cx="50" cy="13" r="9" />
-                <circle cx="50" cy="71" r="9" />
-                <circle cx="87" cy="42" r="10" />
-              </svg>
-            </span>
-            <span>
-              <strong>CSE 100 practice</strong>Trace trees, hash tables and shortest paths
-            </span>
-            <Arrow />
-          </Link>
-        </section>
-      </div>
-
-      {paths && (
-        <section className="workspace-list" aria-labelledby="workspaces">
-          <h2 id="workspaces">Your workspaces</h2>
-          {paths.map(({ workspace, lessons, progress }) => (
-            <Link key={workspace.id} to={`/workspace/${workspace.id}`} className="workspace-entry">
-              <div>
-                <h3>{workspace.title}</h3>
-                <div className="workspace-meta">
-                  <ProvenanceBadge provenance={workspace.provenance} />
-                  {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'} · {progress}% complete
-                </div>
-              </div>
-              <span>
-                Open roadmap <Arrow />
-              </span>
-            </Link>
+          </div>
+        </div>
+        {error && (
+          <div role="alert">
+            Couldn’t read saved lessons. Check that storage is enabled.{' '}
+            <button className="text-link" onClick={reload}>
+              Try again
+            </button>
+          </div>
+        )}
+        {!paths && !error && <p className="muted">Opening your library…</p>}
+        <div className={list ? 'course-grid list-view' : 'course-grid'}>
+          {custom?.map((path) => (
+            <CourseCard key={path.workspace.id} path={path} />
           ))}
-        </section>
-      )}
+          <CourseCard />
+          {samples?.map((path) => (
+            <CourseCard key={path.workspace.id} path={path} />
+          ))}
+        </div>
+      </section>
+      <section aria-labelledby="quick">
+        <div className="section-header">
+          <h2 id="quick">Quick practice</h2>
+          <Link to="/practice" className="text-link">
+            View all <ArrowRight />
+          </Link>
+        </div>
+        <div className="quick-list">
+          <QuickLink
+            to="/cse100/bst"
+            title="Debug a tree search in C++"
+            course="CSE 100"
+            icon={Braces}
+            style="blue"
+          />
+          <QuickLink
+            to="/cse100/practice"
+            title="Trees, hash tables and shortest paths"
+            course="CSE 100 practice"
+            icon={Network}
+            style="aqua"
+          />
+          {shortcuts.map(({ id, lesson, ...props }) => {
+            const path = paths?.find(({ workspace }) => workspace.id === id);
+            if (!path?.lessons.some((l) => l.id === lesson)) return null;
+            return (
+              <QuickLink
+                {...props}
+                to={lessonUrl(id, lesson)}
+                key={id}
+                course={id === 'sample-sanskrit' ? 'Sanskrit' : 'Computer architecture'}
+              />
+            );
+          })}
+        </div>
+      </section>
     </main>
   );
 }

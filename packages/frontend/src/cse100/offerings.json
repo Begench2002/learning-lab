@@ -1,0 +1,289 @@
+[
+  {
+    "id": "WI27-100",
+    "term": "Winter 2027",
+    "number": "100",
+    "lecture": "001-000-LE",
+    "instructor": "Niema Moshiri",
+    "record": "https://cse.ucsd.edu/undergraduate/undergraduate-course-home-pages-winter-2027",
+    "upcoming": true
+  },
+  {
+    "id": "WI27-100R",
+    "term": "Winter 2027",
+    "number": "100R",
+    "lecture": "001-000-LE",
+    "instructor": "Niema Moshiri",
+    "record": "https://cse.ucsd.edu/undergraduate/undergraduate-course-home-pages-winter-2027",
+    "upcoming": true
+  },
+  {
+    "id": "FA26-100-001-000-LE",
+    "term": "Fall 2026",
+    "number": "100",
+    "lecture": "001-000-LE",
+    "instructor": "Paul (Yingjun) Cao",
+    "record": "https://cse.ucsd.edu/undergraduate/fall-2026-undergraduate-course-updates",
+    "sessions": "https://podcast.ucsd.edu/watch/fa26/cse100_001-000-le"
+  },
+  {
+    "id": "S226-100-A00",
+    "term": "Summer II 2026",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Andrew Leverentz",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=S226&tabNum=tabs-crs&courses=CSE+100"
+  },
+  {
+    "id": "S126-100R-A00",
+    "term": "Summer I 2026",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "H M Zabir Haque",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=S126&tabNum=tabs-crs&courses=CSE+100"
+  },
+  {
+    "id": "SP26-100R-A00",
+    "term": "Spring 2026",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=SP26&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXndTYEEpGmre3ycAUuJd8gT"
+  },
+  {
+    "id": "WI26-100-A00",
+    "term": "Winter 2026",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Debashis Sahoo",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=WI26&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://podcast.ucsd.edu/watch/wi26/cse100_a00"
+  },
+  {
+    "id": "FA25-100R-A00",
+    "term": "Fall 2025",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=FA25&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXlwJH942_-zZfcqdo3JCzek"
+  },
+  {
+    "id": "FA25-100-A00",
+    "term": "Fall 2025",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=FA25&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXlwJH942_-zZfcqdo3JCzek"
+  },
+  {
+    "id": "S225-100-A00",
+    "term": "Summer II 2025",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Andrew Leverentz",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=S225&tabNum=tabs-crs&courses=CSE+100"
+  },
+  {
+    "id": "S125-100-A00",
+    "term": "Summer I 2025",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Andrew Leverentz",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=S125&tabNum=tabs-crs&courses=CSE+100"
+  },
+  {
+    "id": "SP25-100-A00",
+    "term": "Spring 2025",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Debashis Sahoo",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=SP25&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://podcast.ucsd.edu/watch/sp25/cse100_a00"
+  },
+  {
+    "id": "WI25-100R-A00",
+    "term": "Winter 2025",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=WI25&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXmdjDgB5EtIW3rGFMA439TD"
+  },
+  {
+    "id": "WI25-100-A00",
+    "term": "Winter 2025",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=WI25&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXmdjDgB5EtIW3rGFMA439TD"
+  },
+  {
+    "id": "FA24-100R-A00",
+    "term": "Fall 2024",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=FA24&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXme2iQTzVoMBXrU0imAm23c"
+  },
+  {
+    "id": "FA24-100-A00",
+    "term": "Fall 2024",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=FA24&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXme2iQTzVoMBXrU0imAm23c"
+  },
+  {
+    "id": "SP24-100R-A00",
+    "term": "Spring 2024",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=SP24&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXndURpBprfhB694c_9ZH3Mt"
+  },
+  {
+    "id": "SP24-100-A00",
+    "term": "Spring 2024",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Debashis Sahoo",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=SP24&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://podcast.ucsd.edu/watch/sp24/cse100_a00"
+  },
+  {
+    "id": "WI24-100R-A00",
+    "term": "Winter 2024",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=WI24&tabNum=tabs-crs&courses=CSE+100",
+    "syllabus": "https://cseweb.ucsd.edu/classes/wi24/cse100R-a/",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXkXShVF_LJ-xRE20-aQcF6X"
+  },
+  {
+    "id": "FA23-100R-A00",
+    "term": "Fall 2023",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=FA23&tabNum=tabs-crs&courses=CSE+100",
+    "syllabus": "https://cseweb.ucsd.edu/classes/fa23/cse100R-a/",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXnpVfLHzrFTQ-f9JJBQHwqi"
+  },
+  {
+    "id": "FA23-100-A00",
+    "term": "Fall 2023",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=FA23&tabNum=tabs-crs&courses=CSE+100",
+    "syllabus": "https://cseweb.ucsd.edu/classes/fa23/cse100-a/",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXnpVfLHzrFTQ-f9JJBQHwqi"
+  },
+  {
+    "id": "SP23-100R-A00",
+    "term": "Spring 2023",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "Debashis Sahoo",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=SP23&tabNum=tabs-crs&courses=CSE+100"
+  },
+  {
+    "id": "SP23-100-A00",
+    "term": "Spring 2023",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Debashis Sahoo",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=SP23&tabNum=tabs-crs&courses=CSE+100",
+    "sessions": "https://podcast.ucsd.edu/watch/sp23/cse100_a00"
+  },
+  {
+    "id": "WI23-100R-A00",
+    "term": "Winter 2023",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=WI23&tabNum=tabs-crs&courses=CSE+100",
+    "syllabus": "https://cseweb.ucsd.edu/classes/wi23/cse100R-a/",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXlO1Ijw0OHweOzoLDcS03NS"
+  },
+  {
+    "id": "WI23-100-A00",
+    "term": "Winter 2023",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=WI23&tabNum=tabs-crs&courses=CSE+100",
+    "syllabus": "https://cseweb.ucsd.edu/classes/wi23/cse100-a/",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXlO1Ijw0OHweOzoLDcS03NS"
+  },
+  {
+    "id": "FA22-100R-A00",
+    "term": "Fall 2022",
+    "number": "100R",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=FA22&tabNum=tabs-crs&courses=CSE+100",
+    "syllabus": "https://cseweb.ucsd.edu/classes/fa22/cse100R-a/",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXkaX3SHR_fUH0hHRnB2Q3Y3"
+  },
+  {
+    "id": "FA22-100-A00",
+    "term": "Fall 2022",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=FA22&tabNum=tabs-crs&courses=CSE+100",
+    "syllabus": "https://cseweb.ucsd.edu/classes/fa22/cse100-a/",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXkaX3SHR_fUH0hHRnB2Q3Y3"
+  },
+  {
+    "id": "S222-100-A00",
+    "term": "Summer II 2022",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Paul (Yingjun) Cao",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=S222&tabNum=tabs-crs&courses=CSE+100"
+  },
+  {
+    "id": "S122-100-A00",
+    "term": "Summer I 2022",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Paul (Yingjun) Cao",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=S122&tabNum=tabs-crs&courses=CSE+100"
+  },
+  {
+    "id": "SP22-100-B00",
+    "term": "Spring 2022",
+    "number": "100",
+    "lecture": "B00",
+    "instructor": "Paul (Yingjun) Cao",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=SP22&tabNum=tabs-crs&courses=CSE+100"
+  },
+  {
+    "id": "SP22-100-A00",
+    "term": "Spring 2022",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Debashis Sahoo",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=SP22&tabNum=tabs-crs&courses=CSE+100"
+  },
+  {
+    "id": "WI22-100-A00",
+    "term": "Winter 2022",
+    "number": "100",
+    "lecture": "A00",
+    "instructor": "Niema Moshiri",
+    "record": "https://act.ucsd.edu/scheduleOfClasses/scheduleOfClassesStudentResult.htm?selectedTerm=WI22&tabNum=tabs-crs&courses=CSE+100",
+    "syllabus": "https://cseweb.ucsd.edu/classes/wi22/cse100-a/",
+    "sessions": "https://www.youtube.com/playlist?list=PLM_KIlU0WoXnnrfp4hf50DT_LGSzjSwT3"
+  }
+]

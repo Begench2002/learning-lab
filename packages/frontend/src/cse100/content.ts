@@ -68,14 +68,8 @@ return p; // nullptr if absent`,
   },
 ];
 
-export const sources = [
-  ['Moshiri · Teaching archive', 'https://niema.net/teaching/'],
-  [
-    'Spring 2026 · CSE 100R sessions',
-    'https://www.youtube.com/playlist?list=PLM_KIlU0WoXndTYEEpGmre3ycAUuJd8gT',
-  ],
-  ['Winter 2024 · CSE 100R syllabus', 'https://cseweb.ucsd.edu/classes/wi24/cse100R-a/'],
-  ['Stepik · Data Structures textbook', 'https://stepik.org/course/579'],
+export const textbook = 'https://cogniterra.org/330';
+export const pastExams = [
   ['UCSD · Archived practice midterm', 'https://cseweb.ucsd.edu/~kube/cls/100/Exams/mt.pdf'],
   ['UCSD · Archived practice final', 'https://cseweb.ucsd.edu/~kube/cls/100/Exams/fin.pdf'],
 ];

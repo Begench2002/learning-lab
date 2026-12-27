@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { safeParseInteractiveSpec, type Lesson, type Workspace } from '@learning-lab/shared';
+import { useSearchParams } from 'react-router-dom';
 import { renderInteractive } from '../interactive/registry';
 import { MathBlock, RichText } from './RichText';
 
@@ -15,6 +16,8 @@ export function LessonContent({
   onExplainSelection?: (text: string) => void;
 }) {
   const article = useRef<HTMLElement>(null);
+  const [params] = useSearchParams();
+  const activityId = params.get('activity');
   const [excerpt, setExcerpt] = useState('');
   useEffect(() => {
     function selectionChanged() {
@@ -30,14 +33,21 @@ export function LessonContent({
     return () => document.removeEventListener('selectionchange', selectionChanged);
   }, []);
 
-  // Lead with the hands-on lab, while keeping all reading and citations in order below.
-  const lab = lesson.blocks.find(
-    (block) =>
-      block.type === 'interactive' &&
-      ['binary-converter', 'flashcards'].includes(
-        safeParseInteractiveSpec(workspace.interactives[block.componentId]).data?.type ?? '',
-      ),
-  );
+  // Keep a deep-linked exercise in its original lesson and mount it only once.
+  const lab =
+    lesson.blocks.find(
+      (block) =>
+        block.type === 'interactive' &&
+        block.componentId === activityId &&
+        safeParseInteractiveSpec(workspace.interactives[block.componentId]).success,
+    ) ??
+    lesson.blocks.find(
+      (block) =>
+        block.type === 'interactive' &&
+        ['binary-converter', 'flashcards'].includes(
+          safeParseInteractiveSpec(workspace.interactives[block.componentId]).data?.type ?? '',
+        ),
+    );
   return (
     <article className="space-y-4" ref={article}>
       {excerpt && onExplainSelection && (
@@ -58,14 +68,17 @@ export function LessonContent({
         <h1 className="text-4xl">{lesson.title}</h1>
         <p className="muted mt-2">{lesson.summary}</p>
       </div>
-      {lab?.type === 'interactive' &&
-        renderInteractive(workspace.interactives[lab.componentId], {
-          workspaceId: workspace.id,
-          lessonId: lesson.id,
-          onActivity,
-        })}
+      {lab?.type === 'interactive' && (
+        <div className="main-activity" key={lab.componentId}>
+          {renderInteractive(workspace.interactives[lab.componentId], {
+            workspaceId: workspace.id,
+            lessonId: lesson.id,
+            onActivity,
+          })}
+        </div>
+      )}
       {lesson.objectives.length > 0 && (
-        <div className="rounded-2xl p-4" style={{ background: 'var(--accent-soft)' }}>
+        <div className="learning-objectives">
           <strong>Learning objectives</strong>
           <ul className="mt-2 list-disc pl-5">
             {lesson.objectives.map((objective) => (

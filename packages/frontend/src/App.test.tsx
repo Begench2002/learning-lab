@@ -15,6 +15,7 @@ describe('core frontend behavior', () => {
   beforeEach(async () => {
     window.location.hash = '';
     sessionStorage.clear();
+    localStorage.clear?.();
     await resetDatabaseForTests();
     vi.stubGlobal(
       'fetch',
@@ -43,7 +44,9 @@ describe('core frontend behavior', () => {
       await screen.findByRole('heading', { name: 'What would you like to learn?' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('Computer Architecture from Scratch')).toBeInTheDocument();
-    expect(await screen.findByText('Sanskrit: Script, Sound, and First Grammar')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Sanskrit: Script, Sound, and First Grammar'),
+    ).toBeInTheDocument();
     expect(screen.getAllByText('Sample content').length).toBeGreaterThan(0);
   });
 
@@ -73,12 +76,16 @@ describe('core frontend behavior', () => {
     await user.tab();
     expect(start).toHaveFocus();
     await user.keyboard('{Enter}');
-    await waitFor(() => expect(window.location.hash).toBe('#/cse100/bst'));
+    await waitFor(() => expect(window.location.hash).toBe('#/cse100'));
   });
 
-  it('opens CSE 100 practice from the library and returns to the existing labs', async ({ onTestFinished }) => {
+  it('opens CSE 100 practice from the library and returns to the existing labs', async ({
+    onTestFinished,
+  }) => {
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    onTestFinished(() => { scroll.mockRestore(); });
+    onTestFinished(() => {
+      scroll.mockRestore();
+    });
     const user = userEvent.setup();
     render(<App />);
     await user.click(await screen.findByRole('link', { name: /CSE 100 practice/ }));
@@ -95,10 +102,9 @@ describe('core frontend behavior', () => {
     await setLessonCompleted('sample-computer-architecture', 'ca-l1', true);
     await setLessonCompleted('sample-sanskrit', 'deleted', true);
     render(<App />);
-    expect(await screen.findByRole('link', { name: /Next lesson.*Signed integers/ })).toHaveAttribute(
-      'href',
-      '#/workspace/sample-computer-architecture/lesson/ca-l2',
-    );
+    expect(
+      await screen.findByRole('link', { name: /Next lesson.*Signed integers/ }),
+    ).toHaveAttribute('href', '#/workspace/sample-computer-architecture/lesson/ca-l2');
   });
 
   it('offers review for a finished workspace and handles removed sample lessons', async () => {
@@ -160,7 +166,9 @@ describe('core frontend behavior', () => {
     );
     render(<App />);
     expect(await screen.findByText('Computer Architecture from Scratch')).toBeInTheDocument();
-    expect(await screen.findByText('Sanskrit: Script, Sound, and First Grammar')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Sanskrit: Script, Sound, and First Grammar'),
+    ).toBeInTheDocument();
     expect(
       await screen.findByText(/local samples still work|Sample and offline mode/i),
     ).toBeInTheDocument();

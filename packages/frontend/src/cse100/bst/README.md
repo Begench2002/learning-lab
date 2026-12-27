@@ -10,6 +10,8 @@ In **Code**, run the starter unchanged. The first comparison at 8 is fine. At 3,
 
 In **Apply**, decide what happens when a key belongs between two stored numbers. An exact lookup cannot return the nearest value.
 
+**Library and notes · 28 December 2026.** A returning student can reopen a saved expression at `#/cse100/bst?stage=code` and run it again. **Notes** is specific to this lesson in IndexedDB. **Reading** shows textbook units 3.3 and 3.4 plus public materials for the selected section. The practice total records historical work. A six-case pass can still miss a wrong branch on another key. This design update keeps grading and exported test fixtures unchanged.
+
 ## Research and design decisions
 
 This is independent practice based on public material. [UCSD's archived Moshiri syllabus](https://cseweb.ucsd.edu/classes/wi24/cse100R-a/) combines advance study, interactive problem solving, and coding. The assigned [textbook](https://stepik.org/course/579) includes search trees. This prototype addresses one skill in that unit. It makes no claim about the order or contents of a specific upcoming quarter.

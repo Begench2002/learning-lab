@@ -1,5 +1,9 @@
+import { saveLocal } from '../../storage/local';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { CourseTrail } from '../CourseTrail';
+import { studyTip } from '../StudyResources';
+import { practiceKey, sectionFor, sectionName } from '../course';
 import { exercise, freshCase, gradeSolo, labels, topics, type Exercise, type Topic } from './model';
 import { checkRepair, repairs } from './repair';
 import { Scene } from './Scene';
@@ -144,6 +148,7 @@ function Session({ topic }: { topic: Topic }) {
   const [retries, setRetries] = useState(0);
   const [edits, setEdits] = useState<Edits>([0, 0]);
   const [tokens, setTokens] = useState<string[]>([]);
+  const [storageError, setStorageError] = useState(false);
   const [score, setScore] = useState({ right: 0, attempts: 0 });
   const question = stage === 0 ? guided.quiz : guided.steps[step];
   const repair = repairs[topic];
@@ -237,6 +242,7 @@ function Session({ topic }: { topic: Topic }) {
   }
   function submit() {
     const result = gradeSolo(task, tokens);
+    setStorageError(!saveLocal(practiceKey(topic), '1'));
     setScore({ right: score.right + Number(result.correct), attempts: score.attempts + 1 });
     setDone(true);
     setFeedback({ text: result.feedback, wrong: !result.correct });
@@ -313,6 +319,17 @@ function Session({ topic }: { topic: Topic }) {
             {feedback && (
               <p className={'ps-feedback' + (feedback.wrong ? ' ps-retry' : '')}>
                 {feedback.text}
+                {storageError && (
+                  <p role="alert">
+                    The attempt is visible here, but the course page couldn’t save its marker.{' '}
+                    <button
+                      className="text-link"
+                      onClick={() => setStorageError(!saveLocal(practiceKey(topic), '1'))}
+                    >
+                      Retry save
+                    </button>
+                  </p>
+                )}
                 {completed && (
                   <strong>Reference · {task.steps.map((s) => s.token).join(' → ')}</strong>
                 )}
@@ -380,6 +397,17 @@ function Session({ topic }: { topic: Topic }) {
               </>
             )}
           </div>
+          {storageError && (
+            <p role="alert">
+              The attempt is visible here, but the course page couldn’t save its marker.{' '}
+              <button
+                className="text-link"
+                onClick={() => setStorageError(!saveLocal(practiceKey(topic), '1'))}
+              >
+                Retry save
+              </button>
+            </p>
+          )}
           {completed && (
             <p className="ps-note">
               {score.right} of {score.attempts} solo cases correct on first submission. Guided
@@ -408,25 +436,20 @@ function Session({ topic }: { topic: Topic }) {
 }
 
 export function Practice() {
-  const [active, setActive] = useState<Topic>('tree');
+  const [params, setParams] = useSearchParams();
+  const section = sectionFor();
+  const active = topics.find((t) => t === params.get('topic')) ?? 'tree';
   return (
     <main className="ps-lab">
-      <div className="small-label">UC San Diego · CSE 100 / 100R</div>
+      <CourseTrail id={active} area="Practice" />
       <h1>Advanced Data Structures</h1>
-      <p>
-        Original practice inspired by{' '}
-        <a href="https://niema.net/How-to-Teach-Online/example.html">
-          Niema Moshiri’s teaching approach
-        </a>
-        . Choose a problem and make the next move.
-      </p>
       <div className="ps-topics" role="group" aria-label="Choose a problem">
         {topics.map((topic) => (
           <button
             type="button"
             key={topic}
             aria-pressed={active === topic}
-            onClick={() => setActive(topic)}
+            onClick={() => setParams(topic === 'tree' ? {} : { topic })}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {topic === 'hash' ? (
@@ -455,19 +478,20 @@ export function Practice() {
       <div className="ps-bar ps-links">
         <Link to="/cse100/search">Foundation labs</Link>
         <Link to="/cse100/bst">Debug a tree search in C++ →</Link>
-        <span>Practice resets when you leave this page.</span>
+        <span>Scores reset when you leave. Only a solo attempt marker is saved.</span>
       </div>
       <details className="ps-sources">
-        <summary>Pair this practice with Moshiri’s materials</summary>
+        <summary>Study with your section materials</summary>
         <p>
-          Choose a session in <a href="https://niema.net/teaching/">Moshiri’s teaching archive</a>.
-          Pause before a decision and draw your prediction. Then check your reasoning on a fresh
-          input here.
+          <strong>{sectionName(section)}</strong>
+        </p>
+        <p>{studyTip(section)}</p>
+        <p>
+          These original exercises carry no course credit. Check your section’s rules before using
+          AI.
         </p>
         <p>
-          The <a href="https://cseweb.ucsd.edu/classes/wi24/cse100R-a/">Winter 2024 syllabus</a>{' '}
-          describes reading quizzes and problem solving. These independent exercises carry no course
-          credit. Check your section’s rules before using AI.
+          <Link to="/cse100">Section materials and past exams →</Link>
         </p>
       </details>
     </main>

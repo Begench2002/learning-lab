@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 export function StudyPanel({
@@ -36,11 +37,11 @@ export function StudyPanel({
         <h2 className="text-xl">{title}</h2>
         <button
           ref={close}
-          className="btn"
+          className="icon-button"
           aria-label={`Close ${title.toLowerCase()}`}
           onClick={onClose}
         >
-          Close
+          <X />
         </button>
       </div>
       {children}

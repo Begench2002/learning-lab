@@ -1,45 +1,55 @@
 @import 'tailwindcss';
 @import 'katex/dist/katex.min.css';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/noto-sans-devanagari';
+@import './navigation.css';
 @import './library.css';
+@import './courses.css';
+@import './study.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f7f6ec;
-  --bg-elevated: #f1f2e7;
-  --surface: #fffef7;
-  --ink: #172f2a;
-  --muted: #50665f;
-  --line: #bdc9bb;
-  --accent: #075f48;
-  --accent-soft: #e2eee2;
-  --on-accent: #fffef7;
-  --warn: #a13e0a;
-  --sun: #df663a;
-  --sample: #395c52;
-  --live: var(--accent);
-  --demo: #80521f;
-  --shadow: 0 3px 10px #19382705;
-  --serif: Charter, 'Newsreader', Georgia, serif;
-  --page-width: min(1160px, 90%);
+  --bg: #f8f9fc;
+  --bg-elevated: #f1f4fa;
+  --surface: #fff;
+  --ink: #172139;
+  --muted: #586782;
+  --line: #dfe4ee;
+  --strong-line: #ccd5e5;
+  --accent: #2852db;
+  --accent-soft: #ebf1ff;
+  --on-accent: #fff;
+  --warn: #a33d13;
+  --sun: #e47729;
+  --sample: #586782;
+  --live: #0c7366;
+  --demo: #92430b;
+  --shadow: 0 2px 4px #26395506, 0 1px 1px #26395504;
+  --lift: 0 5px 20px #17336c0e, 0 2px 5px #17336c0b;
+  --sans: 'DM Sans Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  --page-width: min(1144px, calc(100% - clamp(32px, 9vw, 128px)));
   color-scheme: light;
 }
 
 .dark {
-  --bg: #12241f;
-  --bg-elevated: #1f3a30;
-  --surface: #1b312b;
-  --ink: #f6f3e8;
-  --muted: #b3c8bd;
-  --line: #446258;
-  --accent: #90e1bc;
-  --accent-soft: #224639;
-  --on-accent: #08372a;
-  --warn: #ffb688;
-  --sun: #ffa074;
-  --sample: #b6d6ca;
-  --demo: #f4cc92;
+  --bg: #101520;
+  --bg-elevated: #202a3e;
+  --surface: #182031;
+  --ink: #f1f5ff;
+  --muted: #b2c1d9;
+  --line: #303e57;
+  --strong-line: #425472;
+  --accent: #9ab9ff;
+  --accent-soft: #233964;
+  --on-accent: #0d204d;
+  --warn: #ffb38d;
+  --sun: #ffba73;
+  --sample: #b9c9e2;
+  --live: #7bdfce;
+  --demo: #ffca91;
   --shadow: none;
+  --lift: 0 5px 20px #0002;
   color-scheme: dark;
 }
 
@@ -58,7 +68,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   accent-color: var(--accent);
-  font-family: system-ui, 'Source Sans 3', sans-serif;
+  font-family: var(--sans);
   transition:
     background 180ms ease,
     color 180ms ease;
@@ -68,13 +78,13 @@ h1,
 h2,
 h3,
 .serif {
-  font-family: var(--serif);
-  font-weight: 500;
+  font-family: var(--sans);
+  font-weight: 700;
   letter-spacing: -0.035em;
 }
 
 .deva {
-  font-family: 'Noto Sans Devanagari', 'Source Sans 3', sans-serif;
+  font-family: 'Noto Sans Devanagari Variable', var(--sans);
 }
 
 button,
@@ -96,7 +106,7 @@ a {
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 16px;
   box-shadow: var(--shadow);
 }
 
@@ -104,38 +114,80 @@ a {
   color: var(--muted);
 }
 
-.badge {
+.badge,
+.small-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  border-radius: 999px;
-  padding: 0.15rem 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  gap: 0.4rem;
+  font-size: 0.77rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--muted);
 }
-
-.badge-sample {
-  background: color-mix(in srgb, var(--sample) 16%, transparent);
-  color: var(--sample);
-}
-
 .badge-live {
-  background: color-mix(in srgb, var(--live) 16%, transparent);
   color: var(--live);
 }
-
 .badge-demo {
-  background: color-mix(in srgb, var(--demo) 18%, transparent);
   color: var(--demo);
 }
+.small-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+}
 
+button:enabled,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+[role='alert'] {
+  color: var(--warn);
+}
+svg.lucide {
+  width: 1.18em;
+  height: 1.18em;
+  flex: none;
+  stroke-width: 1.85;
+}
+main:focus {
+  outline: none;
+}
+.page-width {
+  width: var(--page-width);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+  padding-bottom: 72px;
+}
+.text-link {
+  display: inline-flex;
+  color: var(--accent);
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+  min-height: 40px;
+}
+.text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .btn {
-  border: 1px solid var(--line);
+  border: 1px solid var(--strong-line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  min-height: 42px;
+  line-height: 1.35;
+  font-size: 0.91rem;
+  font-weight: 600;
   background: var(--surface);
   color: var(--ink);
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 0.55rem 0.9rem;
   cursor: pointer;
   transition:
@@ -153,9 +205,12 @@ a {
   background: var(--accent);
   color: var(--on-accent);
   border-color: transparent;
-  font-weight: 600;
+  font-weight: 650;
 }
-
+.btn-primary:enabled:hover,
+a.btn-primary:hover {
+  background: color-mix(in srgb, var(--accent), var(--ink) 12%);
+}
 .btn-ghost {
   background: transparent;
 }
@@ -166,8 +221,10 @@ a {
   border: 1px solid var(--line);
   background: var(--bg-elevated);
   color: var(--ink);
-  border-radius: 6px;
-  padding: 0.8rem 0.95rem;
+  border-radius: 10px;
+  padding: 0.68rem 0.8rem;
+  font-weight: 400;
+  font-size: 1rem;
 }
 
 .input:focus,
@@ -186,7 +243,7 @@ a {
   perspective: 1000px;
   cursor: pointer;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--bg-elevated);
 }
 .flashcard-face {
@@ -237,20 +294,6 @@ a {
   touch-action: none;
 }
 
-.lesson-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.8rem;
-  border-radius: 12px;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.lesson-link[aria-current],
-.lesson-link:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
 progress {
   appearance: none;
   border: 0;
@@ -298,40 +341,21 @@ progress::-moz-progress-bar {
 h1 {
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.08;
-  letter-spacing: -0.052em;
-  font-weight: 500;
+  letter-spacing: -0.048em;
+  font-weight: 730;
   text-wrap: balance;
 }
-.roadmap,
 .studio {
   width: var(--page-width);
   margin-inline: auto;
   overflow-wrap: anywhere;
-}
-.roadmap {
-  padding-top: 12px;
-}
-.resume {
-  background: var(--accent-soft);
-  padding: clamp(16px, 3vw, 26px);
-  border-color: var(--line);
-}
-.roadmap details[open] {
-  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
-  padding: 22px;
-}
-.roadmap details summary::marker {
-  color: var(--accent);
-}
-.roadmap summary .muted {
-  display: inline-block;
 }
 .studio {
   padding-bottom: 60px;
 }
 .tools {
   flex-wrap: wrap;
-  padding: 16px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
   margin-bottom: 22px;
 }
@@ -415,18 +439,18 @@ body:has(dialog.study-panel[open]) {
   max-width: 68ch;
 }
 .lesson-stage h1 {
-  font-size: clamp(1.9rem, 5cqw, 2.8rem);
+  font-size: clamp(1.65rem, 4.7cqw, 2.46rem);
 }
 .eyebrow {
   color: var(--accent);
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   font-weight: 700;
-  margin: 8px 0 12px;
+  margin: 4px 0 10px;
   text-transform: uppercase;
 }
 .instrument {
-  margin: 24px 0 34px;
+  margin: 15px 0 25px;
   font-variant-numeric: tabular-nums;
 }
 .instrument-top {
@@ -442,12 +466,13 @@ body:has(dialog.study-panel[open]) {
   gap: 0;
 }
 .modes .btn {
+  transition: none;
   border: none;
   padding: 8px 16px;
 }
 .chassis {
   position: relative;
-  margin: 30px auto 42px;
+  margin: 22px auto 34px;
   padding: clamp(16px, 4cqw, 38px);
   color: #14161b;
   border-radius: clamp(15px, 3cqw, 30px);
@@ -594,8 +619,7 @@ body:has(dialog.study-panel[open]) {
     display: none;
   }
   .tools > .muted {
-    flex: 1 0 calc(100% - 112px);
-    text-align: right;
+    margin-left: auto;
   }
   .tools > button {
     flex: 1 1 auto;
@@ -637,6 +661,10 @@ body:has(dialog.study-panel[open]) {
 }
 @media (prefers-reduced-motion: reduce) {
   .rocker span,
+  .course-card,
+  .quick-link,
+  .resume-link,
+  .course-cover img,
   body,
   .btn {
     transition: none;
