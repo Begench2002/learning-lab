@@ -222,9 +222,14 @@ export function Cse100() {
           </Link>
         ))}
       </nav>
-      <Link className="panel block p-4 mb-5" to="/cse100/bst">
-        C++ studio · Follow a tree search and debug it yourself →
-      </Link>
+      <div className="grid gap-2 mb-5 md:grid-cols-2">
+        <Link className="panel block p-4" to="/cse100/bst">
+          C++ studio · Follow a tree search and debug it yourself →
+        </Link>
+        <Link className="panel block p-4" to="/cse100/practice">
+          Practice · Trees, hash tables and shortest paths →
+        </Link>
+      </div>
       <Lesson
         key={index}
         index={index}
