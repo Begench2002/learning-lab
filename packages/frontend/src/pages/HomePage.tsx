@@ -331,6 +331,30 @@ export function HomePage() {
             </span>
             <Arrow />
           </Link>
+          <Link className="lesson-choice" to="/cse100/practice">
+            <span className="small-label" aria-hidden="true">
+              04
+            </span>
+            <span className="lesson-art" aria-hidden="true">
+              <svg viewBox="0 0 100 84" fill="var(--bg)" stroke="currentColor" strokeWidth="2">
+                <path d="M13 42 50 13 87 42 50 71ZM50 13V71" fill="none" />
+                <path
+                  d="M13 42 50 71 50 13 87 42"
+                  fill="none"
+                  stroke="var(--sun)"
+                  strokeWidth="3"
+                />
+                <circle cx="13" cy="42" r="10" fill="currentColor" />
+                <circle cx="50" cy="13" r="9" />
+                <circle cx="50" cy="71" r="9" />
+                <circle cx="87" cy="42" r="10" />
+              </svg>
+            </span>
+            <span>
+              <strong>CSE 100 practice</strong>Trace trees, hash tables and shortest paths
+            </span>
+            <Arrow />
+          </Link>
         </section>
       </div>
 

@@ -64,12 +64,31 @@ describe('core frontend behavior', () => {
       'href',
       '#/cse100/bst',
     );
+    expect(screen.getByRole('link', { name: /CSE 100 practice/ })).toHaveAttribute(
+      'href',
+      '#/cse100/practice',
+    );
     expect(screen.queryByText('Next lesson')).toBeNull();
     await user.type(screen.getByLabelText('Learning goal'), 'CSE 100');
     await user.tab();
     expect(start).toHaveFocus();
     await user.keyboard('{Enter}');
     await waitFor(() => expect(window.location.hash).toBe('#/cse100/bst'));
+  });
+
+  it('opens CSE 100 practice from the library and returns to the existing labs', async ({ onTestFinished }) => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    onTestFinished(() => { scroll.mockRestore(); });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('link', { name: /CSE 100 practice/ }));
+    expect(await screen.findByRole('heading', { name: 'Advanced Data Structures' })).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Foundation labs' }));
+    expect(await screen.findByRole('navigation', { name: 'CSE 100 labs' })).toBeVisible();
+    expect(screen.getByRole('link', { name: /Practice · Trees/ })).toHaveAttribute(
+      'href',
+      '#/cse100/practice',
+    );
   });
 
   it('resumes the first unfinished lesson and ignores progress on deleted lessons', async () => {

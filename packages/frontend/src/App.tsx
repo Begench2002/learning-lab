@@ -1,6 +1,6 @@
 import { BstLesson } from './cse100/bst/Lesson';
 import { Cse100 } from './cse100/Cse100';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppHeader } from './components/AppHeader';
 import { fetchHealth } from './lib/api';
@@ -8,6 +8,10 @@ import { HomePage } from './pages/HomePage';
 import { RoadmapPage } from './pages/RoadmapPage';
 import { WorkspacePage } from './pages/WorkspacePage';
 import { getPreferences, savePreferences } from './storage/db';
+
+const Practice = lazy(() =>
+  import('./cse100/practice/Practice').then(({ Practice }) => ({ default: Practice })),
+);
 
 function resolveTheme(preference: 'light' | 'dark' | 'system'): 'light' | 'dark' {
   if (preference === 'light' || preference === 'dark') return preference;
@@ -96,6 +100,20 @@ export function App() {
         )}
         <Routes>
           <Route path="/cse100/bst" element={<BstLesson />} />
+          <Route
+            path="/cse100/practice"
+            element={
+              <Suspense
+                fallback={
+                  <p role="status" className="text-center">
+                    Opening practice…
+                  </p>
+                }
+              >
+                <Practice />
+              </Suspense>
+            }
+          />
           <Route path="/cse100/:lab?" element={<Cse100 />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/workspace/:workspaceId" element={<RoadmapPage />} />

@@ -1,0 +1,487 @@
+.ps-lab {
+  width: min(1040px, var(--page-width));
+  margin: 30px auto 70px;
+  color: var(--ink);
+}
+.ps-lab h1 {
+  font-size: clamp(40px, 5vw, 62px);
+  line-height: 1.08;
+  margin: 8px 0 10px;
+}
+.ps-lab p,
+.ps-links,
+.ps-footer {
+  color: var(--muted);
+}
+.ps-lab a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ps-lab button,
+.ps-lab summary,
+.ps-lab select {
+  cursor: pointer;
+}
+.ps-lab button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ps-lab .btn,
+.ps-lab select {
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 9px;
+}
+.ps-lab select {
+  padding: 5px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--accent);
+}
+.ps-lab :is(a, button, select, summary, textarea):focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+.ps-bar,
+.ps-topics,
+.ps-actions,
+.ps-picks,
+.ps-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ps-bar,
+.ps-footer {
+  justify-content: space-between;
+}
+.ps-topics {
+  margin: 23px 0 14px;
+}
+.ps-topics button {
+  --tile: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--tile);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ps-topics button:hover {
+  border-color: var(--accent);
+}
+.ps-topics button[aria-pressed='true'] {
+  --tile: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.ps-topics svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+}
+.ps-topics circle {
+  fill: var(--tile);
+}
+.ps-station {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.ps-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.ps-steps li {
+  border-bottom: 3px solid var(--line);
+  color: var(--muted);
+  padding: 14px 0;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.ps-steps li[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.ps-steps li span {
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  width: 23px;
+  height: 23px;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+}
+.ps-steps li[aria-current] span {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+.ps-work {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  padding: 20px;
+  align-items: start;
+}
+.ps-scene {
+  background: #113e35;
+  color: #fffefa;
+  border-radius: 14px;
+  min-width: 0;
+  padding: 19px 22px;
+}
+.ps-scene .ps-bar span,
+.ps-table p {
+  color: #bce2d1;
+  font-size: 13px;
+}
+.ps-diagram {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 400/212;
+  max-width: 450px;
+  margin: 6px auto;
+}
+.ps-diagram svg {
+  width: 100%;
+  height: 100%;
+}
+.ps-diagram line {
+  stroke: #79a799;
+  stroke-width: 2.3;
+}
+.ps-diagram :is(line.now, line.visited) {
+  stroke: #ffda90;
+  stroke-width: 3.8;
+}
+.ps-diagram text {
+  fill: #ffdc93;
+  font-weight: 600;
+  font-size: 16px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.ps-diagram :is(span, button),
+.ps-slots b {
+  background: #1c5246;
+  border: 1.5px solid #80b6a5;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fffefa;
+}
+.ps-diagram :is(span, button) {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(32px, 12%, 52px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.ps-table {
+  display: grid;
+  align-content: center;
+  min-height: 234px;
+  text-align: center;
+}
+.ps-slots {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0;
+}
+.ps-slots > * {
+  flex: 1;
+  min-width: 0;
+  color: #c8ebe1;
+  font-size: 13px;
+}
+.ps-slots b {
+  border-radius: 8px;
+  height: 52px;
+  margin-top: 5px;
+}
+.ps-diagram span.visited,
+.ps-slots .visited b {
+  background: #306a56;
+  border-color: #a6e3b6;
+}
+.ps-diagram span.now,
+.ps-slots .now b {
+  background: #ffda90;
+  color: #113e35;
+  border-color: #ffda90;
+}
+.ps-diagram button,
+.ps-slots button b {
+  border-style: dashed;
+  border-color: #bce6d6;
+}
+.ps-diagram button:hover,
+.ps-slots button:hover b {
+  border-color: #ffda90;
+  background: #35715f;
+}
+.ps-scene .ps-trace {
+  border-top: 1px solid #447466;
+  color: #d2efe4;
+  font-size: 14px;
+  padding-top: 12px;
+}
+.ps-task {
+  padding: 6px 8px 2px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ps-task h2 {
+  font-size: clamp(25px, 2.4vw, 31px);
+  margin: 9px 0 10px;
+  line-height: 1.16;
+  outline: none;
+}
+.ps-task p {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.ps-answers,
+.ps-picks {
+  margin-top: 16px;
+  gap: 8px;
+}
+.ps-picks .btn {
+  flex: 1;
+  min-width: 66px;
+}
+.ps-answers {
+  display: grid;
+}
+.ps-answers .btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.ps-answers .btn span {
+  font-size: 12px;
+  color: var(--accent);
+  border-right: 1px solid var(--line);
+  padding-right: 12px;
+}
+.ps-actions {
+  margin-top: 14px;
+}
+.ps-feedback {
+  padding: 12px 14px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.ps-task .ps-feedback {
+  color: var(--ink);
+  font-size: 14px;
+}
+.ps-task .ps-retry {
+  background: color-mix(in srgb, var(--sun) 13%, var(--surface));
+  color: var(--warn);
+}
+.ps-feedback strong {
+  display: block;
+  margin-top: 6px;
+}
+.ps-task .ps-note {
+  font-size: 13px;
+  margin-top: 10px;
+}
+.ps-snippet {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  font:
+    14px/1.5 ui-monospace,
+    monospace;
+}
+.ps-snippet select {
+  margin: 3px;
+  max-width: 100%;
+  font: inherit;
+}
+.ps-sequence {
+  border: 1px dashed var(--line);
+  min-height: 46px;
+  border-radius: 9px;
+  margin-top: 12px;
+  padding: 9px 11px;
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.ps-footer,
+.ps-links,
+.ps-sources {
+  font-size: 14px;
+}
+.ps-footer {
+  padding: 6px 22px;
+  border-top: 1px solid var(--line);
+  gap: 6px;
+  min-height: 56px;
+}
+.ps-links,
+.ps-sources {
+  margin-top: 18px;
+}
+.ps-lab summary {
+  color: var(--accent);
+  font-weight: 600;
+  padding: 12px 0;
+}
+.ps-coach[open] {
+  width: 100%;
+  padding-bottom: 14px;
+}
+.ps-coach select {
+  margin: 12px;
+}
+.ps-coach textarea {
+  width: 100%;
+  font-size: 16px;
+}
+.ps-sources p + p {
+  margin-top: 10px;
+}
+@media (max-width: 850px) {
+  .ps-work {
+    gap: 17px;
+    padding: 15px;
+  }
+  .ps-scene {
+    padding: 16px;
+  }
+  .ps-task {
+    padding-right: 0;
+  }
+  .ps-topics {
+    gap: 7px;
+  }
+  .ps-steps li {
+    font-size: 13px;
+  }
+  .ps-table {
+    min-height: 190px;
+  }
+}
+@media (max-width: 710px) {
+  .ps-lab {
+    margin-top: 18px;
+  }
+  .ps-lab h1 {
+    font-size: clamp(30px, 7vw, 38px);
+  }
+  .ps-lab > p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .ps-work {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+  .ps-scene {
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+  .ps-diagram {
+    max-width: 310px;
+  }
+  .ps-scene .ps-trace {
+    padding-top: 7px;
+    font-size: 13px;
+  }
+  .ps-scene .ps-bar {
+    font-size: 14px;
+    gap: 3px;
+  }
+  .ps-steps li {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 4px;
+    padding: 9px 2px;
+  }
+  .ps-steps li span {
+    width: 19px;
+    height: 19px;
+    font-size: 11px;
+  }
+  .ps-topics {
+    margin: 14px 0 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .ps-topics button {
+    font-size: 12px;
+    min-height: 44px;
+    padding: 5px 3px;
+  }
+  .ps-topics svg {
+    display: none;
+  }
+  .ps-task h2 {
+    font-size: 24px;
+    margin: 6px 0;
+  }
+  .ps-task p {
+    font-size: 14px;
+  }
+  .ps-footer {
+    padding: 7px 13px;
+    gap: 4px;
+  }
+  .ps-picks,
+  .ps-answers {
+    margin-top: 12px;
+  }
+  .ps-lab .btn {
+    font-size: 14px;
+    padding: 9px;
+  }
+  .ps-actions {
+    margin-top: 10px;
+  }
+  .ps-table {
+    min-height: 118px;
+  }
+  .ps-slots b {
+    font-size: 15px;
+    height: 40px;
+  }
+  .ps-slots {
+    margin: 4px 0 7px;
+  }
+  .ps-snippet {
+    font-size: 12px;
+    padding: 10px 8px;
+  }
+  .ps-snippet select {
+    font-size: 14px;
+    padding: 2px;
+    margin: 2px 0;
+    letter-spacing: -0.4px;
+  }
+}
