@@ -46,6 +46,22 @@ function isClientError(status: number): boolean {
   return status >= 400 && status < 500 && status !== 404 && status !== 405;
 }
 
+async function extractErrorMessage(response: Response): Promise<string> {
+  const detail = (await response.text()).trim();
+  if (detail) {
+    try {
+      const parsed = JSON.parse(detail) as { error?: unknown };
+      if (typeof parsed.error === 'string' && parsed.error.trim()) {
+        return parsed.error.trim();
+      }
+    } catch {
+      /* Fall back to raw text when response is not JSON. */
+    }
+    return detail;
+  }
+  return `Request failed (${response.status})`;
+}
+
 export async function fetchHealth(): Promise<HealthResponse> {
   try {
     const response = await apiFetch('/api/health');
@@ -91,8 +107,7 @@ export async function createLearningWorkspace(request: LearnRequest): Promise<Wo
       return (await response.json()) as Workspace;
     }
     if (isClientError(response.status)) {
-      const detail = await response.text();
-      throw new RequestError(detail || `Request failed (${response.status})`);
+      throw new RequestError(await extractErrorMessage(response));
     }
   } catch (error) {
     if (error instanceof RequestError) {
@@ -119,8 +134,7 @@ export async function askTutor(request: TutorRequest): Promise<TutorResponse> {
       return (await response.json()) as TutorResponse;
     }
     if (isClientError(response.status)) {
-      const detail = await response.text();
-      throw new RequestError(detail || `Request failed (${response.status})`);
+      throw new RequestError(await extractErrorMessage(response));
     }
   } catch (error) {
     if (error instanceof RequestError) {

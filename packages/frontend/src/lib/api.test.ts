@@ -39,4 +39,39 @@ describe('static hosting API fallbacks', () => {
     expect(response.mode).toBe('offline');
     expect(response.reply).toMatch(/bits/i);
   });
+
+  it('surfaces clean JSON error messages for 429 rate-limit responses', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL) => {
+        const url = String(input);
+        if (url.endsWith('/api/health')) {
+          return new Response(
+            JSON.stringify({ ok: true, service: 'learning-lab', liveAi: true, liveSearch: false, provenanceHint: 'offline' }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        return new Response(
+          JSON.stringify({ error: 'Rate limit reached for this action. Try again in 60s.' }),
+          { status: 429, headers: { 'Content-Type': 'application/json' } },
+        );
+      }),
+    );
+
+    await expect(createLearningWorkspace({ topic: 'Machine learning' })).rejects.toThrow(
+      'Rate limit reached for this action. Try again in 60s.',
+    );
+
+    await expect(
+      askTutor({
+        workspaceId: 'sample-computer-architecture',
+        lessonId: 'ca-l1',
+        message: 'Why bits?',
+        lessonTitle: 'Why computers speak in bits',
+        lessonText: 'Bits are 0 or 1.',
+        sources: [],
+        history: [],
+      }),
+    ).rejects.toThrow('Rate limit reached for this action. Try again in 60s.');
+  });
 });
