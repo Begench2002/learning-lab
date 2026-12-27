@@ -24,23 +24,33 @@ export function DrawingCanvas({
   const [redo, setRedo] = useState<DrawingStroke[]>([]);
   const current = useRef<DrawingStroke | null>(null);
   const [ready, setReady] = useState(false);
+  const [issue, setIssue] = useState<'load' | 'save'>();
+  const [reload, setReload] = useState(0);
+  const [retry, setRetry] = useState(0);
+  const latest = useRef(0);
   const bounds = useMemo(() => inkBounds([...strokes, ...redo]), [strokes, redo]);
   const dirty = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
-    getDrawing(workspaceId, lessonId, spec.id).then((record) => {
-      if (cancelled) return;
-      if (record) {
-        setStrokes(record.strokes);
-        setBackground(record.background);
-      }
-      setReady(true);
-    });
+    setIssue(undefined);
+    setReady(false);
+    getDrawing(workspaceId, lessonId, spec.id)
+      .then((record) => {
+        if (cancelled) return;
+        if (record) {
+          setStrokes(record.strokes);
+          setBackground(record.background);
+        }
+        setReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setIssue('load');
+      });
     return () => {
       cancelled = true;
     };
-  }, [workspaceId, lessonId, spec.id]);
+  }, [workspaceId, lessonId, spec.id, reload]);
 
   useEffect(() => {
     const observer = new MutationObserver(() => {
@@ -65,6 +75,7 @@ export function DrawingCanvas({
   useEffect(() => {
     if (!ready || !dirty.current) return;
     dirty.current = false;
+    const revision = ++latest.current;
     void saveDrawing({
       id: `${workspaceId}:${lessonId}:${spec.id}`,
       workspaceId,
@@ -73,8 +84,14 @@ export function DrawingCanvas({
       background,
       strokes,
       updatedAt: new Date().toISOString(),
-    });
-  }, [strokes, background, workspaceId, lessonId, spec.id, ready]);
+    })
+      .then(() => {
+        if (latest.current === revision) setIssue(undefined);
+      })
+      .catch(() => {
+        if (latest.current === revision) setIssue('save');
+      });
+  }, [strokes, background, workspaceId, lessonId, spec.id, ready, retry]);
 
   function draw() {
     const canvas = canvasRef.current;
@@ -122,10 +139,33 @@ export function DrawingCanvas({
         <h3 className="text-xl">{spec.title ?? 'Canvas'}</h3>
         {spec.prompt && <p className="muted">{spec.prompt}</p>}
       </div>
-      <div className="flex flex-wrap gap-2">
+      {issue === 'load' && (
+        <p role="alert">
+          Couldn’t open this sketch.{' '}
+          <button className="text-link" onClick={() => setReload((n) => n + 1)}>
+            Try again
+          </button>
+        </p>
+      )}
+      {issue === 'save' && (
+        <p role="alert">
+          Your latest strokes are only on this page.{' '}
+          <button
+            className="text-link"
+            onClick={() => {
+              dirty.current = true;
+              setRetry((n) => n + 1);
+            }}
+          >
+            Retry save
+          </button>
+        </p>
+      )}
+      <fieldset disabled={!ready} className="drawing-tools" aria-label="Drawing tools">
         {(['pen', 'highlighter', 'eraser'] as Tool[]).map((item) => (
           <button
             key={item}
+            aria-pressed={tool === item}
             className={`btn ${tool === item ? 'btn-primary' : ''}`}
             onClick={() => setTool(item)}
           >
@@ -150,6 +190,7 @@ export function DrawingCanvas({
         </label>
         <select
           className="input w-auto"
+          aria-label="Canvas background"
           value={background}
           onChange={(event) => {
             dirty.current = true;
@@ -193,7 +234,7 @@ export function DrawingCanvas({
         >
           Clear
         </button>
-      </div>
+      </fieldset>
       <div className="canvas-wrap">
         <canvas
           ref={canvasRef}
@@ -243,9 +284,12 @@ function paintBackground(
   height: number,
   background: 'blank' | 'grid' | 'lined',
 ) {
-  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface') || '#fff';
+  ctx.fillStyle =
+    getComputedStyle(document.documentElement).getPropertyValue('--surface') || '#fff';
   ctx.fillRect(0, 0, width, height);
-  ctx.strokeStyle = 'rgba(120, 110, 96, 0.25)';
+  ctx.strokeStyle =
+    getComputedStyle(document.documentElement).getPropertyValue('--strong-line').trim() ||
+    '#ccd5e5';
   ctx.lineWidth = 1;
   if (background === 'grid') {
     for (let x = 0; x < width; x += 24) {
@@ -291,6 +335,7 @@ function paintStroke(ctx: CanvasRenderingContext2D, stroke: DrawingStroke) {
   }
   ctx.beginPath();
   ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+  if (stroke.points.length === 1) ctx.lineTo(stroke.points[0].x + 0.01, stroke.points[0].y);
   for (const point of stroke.points.slice(1)) {
     ctx.lineTo(point.x, point.y);
   }

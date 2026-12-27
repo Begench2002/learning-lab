@@ -4,15 +4,26 @@ Learning Lab is an open-source interactive learning platform. It combines struct
 
 The app opens directly into the product. Two complete sample workspaces — **Computer Architecture** and **Sanskrit** — work without API keys. When `OPENAI_API_KEY` and `EXA_API_KEY` are configured on the server, new topics use live research and generation.
 
+## Study in the browser
+
+Start on `#/`. Type a subject or open a course. **Search** (Ctrl or ⌘ + K) finds courses, instructors and lessons in this browser. The library reopens a recent lesson or code draft and offers the next lesson after completion.
+
+- **Practice** at `#/practice` groups labs, quizzes, flashcards and sketches by course. An activity opens in the lesson that explains it.
+- **Notebook** at `#/notebook` brings course and lesson notes together. Try recalling an idea before showing the saved note. The answer you compare with it is temporary.
+- **UC San Diego CSE 100** at `#/cse100` is an [independent guide](packages/frontend/src/cse100/README.md). Change section to check available public materials. Listed faculty and dates are separate from the practice. There is no university sign-in.
+- For another class, open **Course details** and add a school, course, instructor or term. **Add materials** accepts links and files. Review the topic and any text excerpts, then choose a local outline or a server request. PDF and slide content stays in the original on this device. The request includes only their names and file types.
+
+The two authored samples and independent activities work without provider keys. Load the required route while connected to a server that can serve its assets. The app has no service worker for a cold offline launch.
+
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 20 or newer. Node.js 22 or newer avoids engine warnings from the current development dependencies.
 - npm 10 or newer
 
 ## Installation
 
 ```bash
-npm install
+npm ci
 cp .env.example .env
 ```
 
@@ -50,7 +61,7 @@ Set these server environment variables for live AI:
 | `EXA_API_URL` | Optional Exa search endpoint override |
 | `HOST` / `PORT` | Fastify bind address |
 
-Without keys, submitting a topic creates a clearly labeled **Demo / offline** workspace. Sample workspaces remain available either way.
+Without keys, an unrecognized topic creates a **Demo / offline** outline with a question, a worked example to supply and a recall exercise. Existing workspaces retain their content. Known courses can open directly without a generation request.
 
 ### Docker
 
@@ -68,7 +79,7 @@ docker run --rm -p 3001:3001 \
 
 ## GitHub Pages (static frontend)
 
-The frontend can be hosted without Fastify. On GitHub Pages it:
+The frontend can be hosted without Fastify. The GitHub Pages build supports these features.
 
 - loads the Computer Architecture and Sanskrit sample workspaces
 - keeps notes, drawings, progress, and tutor history in IndexedDB
@@ -81,7 +92,7 @@ Hash routing keeps refreshes working on a project Pages URL such as `https://beg
 npm run build:pages
 ```
 
-That build sets `VITE_BASE_PATH=/learning-lab/`. The workflow in [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) runs the same build on pushes to `main` and deploys `packages/frontend/dist`.
+The local command uses relative asset paths (`./`). The [Pages workflow](.github/workflows/deploy-pages.yml) explicitly sets `VITE_BASE_PATH=/learning-lab/` when building the frontend. A push to `main` can publish `packages/frontend/dist`.
 
 In the GitHub repository settings, set Pages source to **GitHub Actions**.
 

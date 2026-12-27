@@ -15,22 +15,48 @@ export function Flashcards({
   const [flipped, setFlipped] = useState(false);
   const [mastery, setMastery] = useState<Record<string, 'new' | 'learning' | 'mastered'>>({});
   const card = spec.cards[index];
+  const [error, setError] = useState<'read' | 'write'>();
+  const [retry, setRetry] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    getMastery(workspaceId, spec.id).then((rows) => {
-      setMastery(Object.fromEntries(rows.map((row) => [row.cardId, row.status])));
-    });
-  }, [workspaceId, spec.id]);
+    let active = true;
+    setReady(false);
+    getMastery(workspaceId, spec.id)
+      .then((rows) => {
+        if (!active) return;
+        setError(undefined);
+        setReady(true);
+        setMastery(Object.fromEntries(rows.map((row) => [row.cardId, row.status])));
+      })
+      .catch(() => {
+        if (active) setError('read');
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId, spec.id, retry]);
 
   async function mark(status: 'learning' | 'mastered') {
-    await saveMastery({
-      workspaceId,
-      lessonId,
-      componentId: spec.id,
-      cardId: card.id,
-      status,
-      updatedAt: new Date().toISOString(),
-    });
+    if (saving || !ready) return;
+    setSaving(true);
+    try {
+      await saveMastery({
+        workspaceId,
+        lessonId,
+        componentId: spec.id,
+        cardId: card.id,
+        status,
+        updatedAt: new Date().toISOString(),
+      });
+      setError(undefined);
+    } catch {
+      setError('write');
+      return;
+    } finally {
+      setSaving(false);
+    }
     setMastery((current) => ({ ...current, [card.id]: status }));
     setFlipped(false);
     setIndex((current) => (current + 1) % spec.cards.length);
@@ -60,16 +86,30 @@ export function Flashcards({
             </span>
           ) : (
             <span className="flashcard-face" key="front">
-              <span className="deva">{card.script || card.front}</span>
+              <span className={card.script ? 'deva' : 'card-question'}>
+                {card.script || card.front}
+              </span>
               {card.transliteration && <span className="muted mt-3">{card.transliteration}</span>}
               <span className="sr-only">Show answer</span>
             </span>
           )}
         </span>
       </button>
+      {error === 'read' && (
+        <p role="alert">
+          Couldn’t read card history.{' '}
+          <button className="text-link" onClick={() => setRetry((n) => n + 1)}>
+            Try again
+          </button>
+        </p>
+      )}
+      {error === 'write' && (
+        <p role="alert">Couldn’t save this rating. Try rating the card again.</p>
+      )}
       <div className="flashcard-controls flex flex-wrap gap-2">
         <button
           className="btn"
+          disabled={saving}
           onClick={() => {
             setFlipped(false);
             setIndex((current) => (current - 1 + spec.cards.length) % spec.cards.length);
@@ -80,10 +120,14 @@ export function Flashcards({
         <button className="btn" onClick={() => setFlipped((value) => !value)}>
           Flip
         </button>
-        <button className="btn" onClick={() => mark('learning')}>
+        <button className="btn" disabled={saving || !ready} onClick={() => mark('learning')}>
           Still learning
         </button>
-        <button className="btn btn-primary" onClick={() => mark('mastered')}>
+        <button
+          className="btn btn-primary"
+          disabled={saving || !ready}
+          onClick={() => mark('mastered')}
+        >
           I know this
         </button>
       </div>

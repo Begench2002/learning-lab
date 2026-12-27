@@ -1,12 +1,12 @@
 .ps-lab {
   width: min(1040px, var(--page-width));
-  margin: 30px auto 70px;
+  margin: 0 auto 70px;
   color: var(--ink);
 }
 .ps-lab h1 {
-  font-size: clamp(40px, 5vw, 62px);
+  font-size: clamp(29px, 3vw, 40px);
   line-height: 1.08;
-  margin: 8px 0 10px;
+  margin: 0;
 }
 .ps-lab p,
 .ps-links,
@@ -58,7 +58,7 @@
   justify-content: space-between;
 }
 .ps-topics {
-  margin: 23px 0 14px;
+  margin: 18px 0 14px;
 }
 .ps-topics button {
   --tile: var(--surface);
@@ -69,7 +69,7 @@
   min-height: 46px;
   padding: 9px 16px;
   border: 1px solid var(--line);
-  border-radius: 30px;
+  border-radius: 11px;
   background: var(--tile);
   font-size: 15px;
   font-weight: 600;
@@ -78,9 +78,9 @@
   border-color: var(--accent);
 }
 .ps-topics button[aria-pressed='true'] {
-  --tile: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  --tile: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 .ps-topics svg {
   width: 20px;
@@ -140,15 +140,17 @@
   align-items: start;
 }
 .ps-scene {
-  background: #113e35;
-  color: #fffefa;
+  background:
+    radial-gradient(#33548577 1px, transparent 1px) 0 0/18px 18px,
+    #142751;
+  color: #ffffff;
   border-radius: 14px;
   min-width: 0;
   padding: 19px 22px;
 }
 .ps-scene .ps-bar span,
 .ps-table p {
-  color: #bce2d1;
+  color: #c0d5ff;
   font-size: 13px;
 }
 .ps-diagram {
@@ -163,7 +165,7 @@
   height: 100%;
 }
 .ps-diagram line {
-  stroke: #79a799;
+  stroke: #8099cd;
   stroke-width: 2.3;
 }
 .ps-diagram :is(line.now, line.visited) {
@@ -179,13 +181,13 @@
 }
 .ps-diagram :is(span, button),
 .ps-slots b {
-  background: #1c5246;
-  border: 1.5px solid #80b6a5;
+  background: #223e76;
+  border: 1.5px solid #8eaef1;
   display: grid;
   place-items: center;
   font-size: 17px;
   font-weight: 600;
-  color: #fffefa;
+  color: #ffffff;
 }
 .ps-diagram :is(span, button) {
   position: absolute;
@@ -208,7 +210,7 @@
 .ps-slots > * {
   flex: 1;
   min-width: 0;
-  color: #c8ebe1;
+  color: #cee1ff;
   font-size: 13px;
 }
 .ps-slots b {
@@ -218,28 +220,28 @@
 }
 .ps-diagram span.visited,
 .ps-slots .visited b {
-  background: #306a56;
-  border-color: #a6e3b6;
+  background: #315797;
+  border-color: #a3ceff;
 }
 .ps-diagram span.now,
 .ps-slots .now b {
   background: #ffda90;
-  color: #113e35;
+  color: #142751;
   border-color: #ffda90;
 }
 .ps-diagram button,
 .ps-slots button b {
   border-style: dashed;
-  border-color: #bce6d6;
+  border-color: #d1e6ff;
 }
 .ps-diagram button:hover,
 .ps-slots button:hover b {
   border-color: #ffda90;
-  background: #35715f;
+  background: #2c5697;
 }
 .ps-scene .ps-trace {
-  border-top: 1px solid #447466;
-  color: #d2efe4;
+  border-top: 1px solid #425f90;
+  color: #dae6ff;
   font-size: 14px;
   padding-top: 12px;
 }
@@ -387,11 +389,8 @@
   }
 }
 @media (max-width: 710px) {
-  .ps-lab {
-    margin-top: 18px;
-  }
   .ps-lab h1 {
-    font-size: clamp(30px, 7vw, 38px);
+    font-size: clamp(21px, 6.3vw, 31px);
   }
   .ps-lab > p {
     font-size: 14px;
@@ -407,7 +406,7 @@
     border-radius: 12px;
   }
   .ps-diagram {
-    max-width: 310px;
+    max-width: 275px;
   }
   .ps-scene .ps-trace {
     padding-top: 7px;

@@ -1,13 +1,21 @@
 # CSE 100 · independent study labs
 
-Research checked December 21, 2026. These activities are original. They cover selected topics, not a full quarter or an official UCSD offering.
+Updated 28 December 2026. These original activities cover selected topics for independent study. UC San Diego does not award course credit for them.
+
+## Find your section
+
+Start at `#/cse100`. The default is the [Winter 2027 UCSD listing](https://cse.ucsd.edu/undergraduate/undergraduate-course-home-pages-winter-2027) for Niema Moshiri. Both CSE 100 and 100R are listed. A public term syllabus is unverified. **Change section** also covers 30 historical lecture listings from 2022 through 2026. [offerings.json](offerings.json) records an exact section ID, instructor and public links for each option. A section URL such as `#/cse100?section=WI24-100R-A00` remembers the choice in this browser. Shared original exercises and notes stay with the subject across sections.
+
+Each lab has **Reading** for direct textbook links and available public records from the chosen section. A lecture index establishes scheduling, and some recordings require access. The eight archived Moshiri syllabi support the historical weights shown in the corresponding sections. The homework suggestions are independent exercises. Verify the actual assignment, exam policy and permitted help with course staff.
+
+The library shows three foundation checks separately from a studio draft or a solo attempt. A saved expression can reopen at `#/cse100/bst?stage=code`. The six presets check only those inputs. See the [BST documentation](bst/README.md).
 
 ## Evidence and limits
 
 - [Winter 2027 UCSD index](https://cse.ucsd.edu/undergraduate/undergraduate-course-home-pages-winter-2027) lists Niema Moshiri. The [course link](https://cseweb.ucsd.edu/classes/wi27/cse100-001/) led to his profile. No verified Winter 2027 sequence, private homework, exam papers or grading rules were available there.
 - [Moshiri's teaching archive](https://niema.net/teaching/) links his [Spring 2026 CSE 100R playlist](https://www.youtube.com/playlist?list=PLM_KIlU0WoXndTYEEpGmre3ycAUuJd8gT). Exa returned 39 entries, including problem-solving sessions and discussions. The titles identify dates, not individual topics. The videos were not transcribed or reviewed in full. [Fall 2026 lectures](https://podcast.ucsd.edu/watch/fa26/cse100_001-000-le) are Paul Cao's section.
 - [Winter 2024 CSE 100R](https://cseweb.ucsd.edu/classes/wi24/cse100R-a/) documents short videos, textbook readings, reading quizzes, problem solving, programming assignments and two larger projects. Use that rhythm for design. Dates, weights and tasks can change. [Moshiri's teaching example](https://niema.net/How-to-Teach-Online/example.html) explains the use of Canvas and PrairieLearn.
-- The assigned [Stepik textbook](https://stepik.org/course/579) starts with complexity, C++ and other review, then introductory structures including arrays and lists, then trees. These labs sample that progression. They skip topics, including skip lists, iterators and heaps.
+- Older syllabi linked to [Stepik](https://stepik.org/course/579). [Moshiri’s publication list](https://niema.net/research/) points to [Data Structures on Cogniterra](https://cogniterra.org/330). [StudyResources.tsx](StudyResources.tsx) links specific units on complexity, arrays and lists, tree search, probing and shortest paths. These pairings are suggested reading.
 - [Kube's practice archive](https://cseweb.ucsd.edu/~kube/cls/100/exams.html) includes a [midterm](https://cseweb.ucsd.edu/~kube/cls/100/Exams/mt.pdf) and [final](https://cseweb.ucsd.edu/~kube/cls/100/Exams/fin.pdf). Their questions motivate reasoning about tree invariants, graph representations, compression and probing. They are historical practice papers from another instructor. No current exam content is reproduced or implied.
 
 ## Lesson design
@@ -35,7 +43,7 @@ Open **CSE 100 practice** in the library or visit `#/cse100/practice`. These exe
 3. Submit a full sequence without hints. Undo and Clear work until submission. A new attempt has a different answer sequence from the guided case and the immediately previous solo case.
 4. Use **Make a coaching prompt** to review and copy a practice case and the latest difficulty into a permitted chat. This activity makes no provider requests.
 
-Switching topics retains work until the learner leaves or reloads the practice page. Run `npm run test -w @learning-lab/frontend -- src/cse100/practice src/App.test.tsx` from the repository root.
+Use `?topic=hash` or `?topic=graph` for a specific topic. Switching topics retains work until the learner leaves or reloads the practice page. A solo submission saves an attempt marker. The score, decisions and hints last for this visit. Run `npm run test -w @learning-lab/frontend -- src/cse100/practice src/App.test.tsx` from the repository root.
 
 ## Expansion plan
 

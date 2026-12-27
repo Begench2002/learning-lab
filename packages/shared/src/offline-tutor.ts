@@ -41,7 +41,11 @@ function scoreSentence(sentence: string, query: string): number {
   const terms = query
     .toLowerCase()
     .split(/[^a-z0-9\u0900-\u097f]+/i)
-    .filter((term) => term.length > 2 && !['why', 'the', 'and', 'for', 'used', 'instead', 'what', 'how'].includes(term));
+    .filter(
+      (term) =>
+        term.length > 2 &&
+        !['why', 'the', 'and', 'for', 'used', 'instead', 'what', 'how'].includes(term),
+    );
   const lower = sentence.toLowerCase();
   return terms.reduce((sum, term) => {
     const aliases = TERM_ALIASES[term] ?? [term];
@@ -61,13 +65,13 @@ export function offlineTutorReply(request: TutorRequest): TutorResponse {
     return `[${index + 1}] ${source.title}`;
   });
 
-  let lead = `Offline sample tutor for “${request.lessonTitle}”. Live OpenAI/Exa tutoring is not configured, so this reply is grounded only in the current lesson and its listed sources.`;
+  let lead = `From “${request.lessonTitle}”`;
   if (request.action === 'hint') {
-    lead = `Hint from the current lesson, without giving the full answer away.`;
+    lead = `Look for this clue in the lesson.`;
   } else if (request.action === 'explain' && request.selectedText) {
-    lead = `You asked about: “${request.selectedText.slice(0, 180)}”. Here is the closest explanation already present in this lesson.`;
+    lead = `For “${request.selectedText.slice(0, 180)}”, compare this passage from the lesson.`;
   } else if (request.action === 'check') {
-    lead = `I can only check this against the lesson text while offline. Compare your answer with the excerpts below.`;
+    lead = `Compare your answer with the lesson. Which part of your reasoning matches?`;
   }
 
   const reply = [
@@ -76,8 +80,8 @@ export function offlineTutorReply(request: TutorRequest): TutorResponse {
     excerpts.length
       ? excerpts.join(' ')
       : 'I cannot answer that from this lesson. Ask about a term, equation, or exercise that appears on the page.',
-    request.learnerActivity ? `\nLearner activity noted: ${request.learnerActivity}` : '',
-    sourceLines.length ? `\nSources already attached to this workspace:\n${sourceLines.join('\n')}` : '\nThis workspace has no attached research sources.',
+    request.learnerActivity ? `\nYour last activity · ${request.learnerActivity}` : '',
+    sourceLines.length ? `\nCourse references\n${sourceLines.join('\n')}` : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -85,6 +89,8 @@ export function offlineTutorReply(request: TutorRequest): TutorResponse {
   return {
     mode: 'offline',
     reply,
-    citations: request.sources.slice(0, 3).map((source) => ({ sourceId: source.id, label: source.title })),
+    citations: request.sources
+      .slice(0, 3)
+      .map((source) => ({ sourceId: source.id, label: source.title })),
   };
 }

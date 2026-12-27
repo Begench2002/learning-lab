@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
-import { computerArchitectureWorkspace as sample, workspaceProgressPercent } from '@learning-lab/shared';
+import {
+  computerArchitectureWorkspace as sample,
+  workspaceProgressPercent,
+} from '@learning-lab/shared';
 import { App } from './App';
 import {
   resetDatabaseForTests,
@@ -55,7 +58,7 @@ it('checks practice locally, hides test totals and keeps notes separate on navig
   await saveNote(sample.id, 'second', 'ca-l2');
   render(<App />);
   await user.click(await screen.findByRole('link', { name: /Start learning/ }));
-  await user.click(await screen.findByText('Practice'));
+  await user.click(await screen.findByRole('button', { name: 'Practice' }));
   await user.click(screen.getByLabelText('Toggle bit with weight 4'));
   await user.click(screen.getByText('Ask tutor'));
   await user.click(screen.getByText('Check answer'));
@@ -75,7 +78,9 @@ it('checks practice locally, hides test totals and keeps notes separate on navig
   await user.click(screen.getByText(/Previous/));
   await user.click(await screen.findByText('Outline & notes'));
   expect(await screen.findByDisplayValue('first')).toBeVisible();
-  await waitFor(async () => expect(await getNote(sample.id, 'ca-l2')).toMatchObject({ body: 'second' }));
+  await waitFor(async () =>
+    expect(await getNote(sample.id, 'ca-l2')).toMatchObject({ body: 'second' }),
+  );
 });
 
 it('identifies a missing or extra switch', () => {
@@ -135,8 +140,15 @@ it('returns keyboard focus to the tutor control after Escape', async () => {
 });
 
 it('saves panel and theme changes together', async () => {
-  await Promise.all([savePreferences({ theme: 'dark' }), savePreferences({ leftPanelOpen: false })]);
-  expect(await getPreferences()).toEqual({ theme: 'dark', leftPanelOpen: false, rightPanelOpen: false });
+  await Promise.all([
+    savePreferences({ theme: 'dark' }),
+    savePreferences({ leftPanelOpen: false }),
+  ]);
+  expect(await getPreferences()).toEqual({
+    theme: 'dark',
+    leftPanelOpen: false,
+    rightPanelOpen: false,
+  });
 });
 
 it('leaves a selection available to copy until the learner requests a removable preview', async () => {

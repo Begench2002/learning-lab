@@ -1,12 +1,14 @@
+import { localValue, saveLocal } from '../storage/local';
 import { Challenge } from './Challenge';
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { DrawingCanvas } from '../interactive/DrawingCanvas';
-import { labs, sources } from './content';
+import { labs } from './content';
 import { keys, traces } from './traces';
 import './labs.css';
 
-const completeKey = (slug: string) => 'cse100:v1:' + slug;
+import { CourseTrail } from './CourseTrail';
+import { checkKey } from './course';
 
 function Tree({ chain, path }: { chain: boolean; path: number[] }) {
   const points = keys.map((k) =>
@@ -189,28 +191,20 @@ function Experiment({ index }: { index: number }) {
 
 export function Cse100() {
   const { lab } = useParams();
-  const index = Math.max(
-    0,
-    labs.findIndex((item) => item.slug === lab),
-  );
+  const index = labs.findIndex((item) => item.slug === lab);
   const [passed, setPassed] = useState(() =>
-    labs.map((item) => {
-      try {
-        return localStorage.getItem(completeKey(item.slug)) === '1';
-      } catch {
-        return false;
-      }
-    }),
+    labs.map((item) => localValue(checkKey(item.slug)) === '1'),
   );
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [index]);
+  const [failed, setFailed] = useState(false);
+  if (index < 0) return <Navigate to="/cse100" replace />;
   return (
     <main className="cse">
-      <div className="trace-tools">
-        <Link to="/">← Library</Link>
-        <span>Foundations · {passed.filter(Boolean).length} of 3 checks passed</span>
-      </div>
+      <CourseTrail
+        id={labs[index].slug}
+        area="Foundations"
+        progress={`${passed.filter(Boolean).length} of 3 checks passed`}
+      />
+      <h1>{['Cut the search in half', 'Follow the pointers', 'Build a shorter tree'][index]}</h1>
       <nav aria-label="CSE 100 labs">
         {labs.map((item, i) => (
           <Link
@@ -222,38 +216,36 @@ export function Cse100() {
           </Link>
         ))}
       </nav>
-      <div className="grid gap-2 mb-5 md:grid-cols-2">
-        <Link className="panel block p-4" to="/cse100/bst">
-          C++ studio · Follow a tree search and debug it yourself →
-        </Link>
-        <Link className="panel block p-4" to="/cse100/practice">
-          Practice · Trees, hash tables and shortest paths →
-        </Link>
-      </div>
+      {failed && (
+        <p role="alert">
+          This check was saved for this visit only. Check that storage is available.
+        </p>
+      )}
       <Lesson
         key={index}
         index={index}
         complete={() => {
           setPassed((old) => old.map((v, i) => v || i === index));
-          try {
-            localStorage.setItem(completeKey(labs[index].slug), '1');
-          } catch {
-            /* Session only */
-          }
+          setFailed(!saveLocal(checkKey(labs[index].slug), '1'));
         }}
       />
+      <div className="related-activities">
+        <Link className="text-link" to="/cse100/bst">
+          C++ studio · Debug a tree search →
+        </Link>
+        <Link className="text-link" to="/cse100/practice">
+          Practice · Trees, hash tables and shortest paths →
+        </Link>
+      </div>
       <details className="panel p-5 mt-4">
         <summary>Course sources &amp; scope</summary>
         <p className="muted my-3">
-          Independent UC San Diego study guide. These three original labs follow selected textbook
-          topics. The Winter 2027 lesson order and assessments are unconfirmed. Practice papers are from
-          earlier offerings.
+          These original labs cover selected textbook topics. Open Reading for this lab’s suggested
+          units and section links.
         </p>
-        {sources.map(([title, url]) => (
-          <a key={url} className="block my-2" href={url} target="_blank" rel="noreferrer">
-            {title} ↗
-          </a>
-        ))}
+        <Link className="text-link" to="/cse100">
+          Course materials and past exams →
+        </Link>
       </details>
     </main>
   );
@@ -267,7 +259,6 @@ function Lesson({ index, complete }: { index: number; complete: () => void }) {
   const [solved, setSolved] = useState(false);
   return (
     <>
-      <h1>{['Cut the search in half', 'Follow the pointers', 'Build a shorter tree'][index]}</h1>
       <Challenge index={index} solved={() => setSolved(true)} />
       {solved && (
         <div className="lab-columns mt-4">
@@ -293,8 +284,8 @@ function Lesson({ index, complete }: { index: number; complete: () => void }) {
               </p>
             )}
             {right && (
-              <Link to={index < 2 ? '/cse100/' + labs[index + 1].slug : '/'}>
-                {index < 2 ? 'Next lab →' : 'Return to library →'}
+              <Link to={index < 2 ? '/cse100/' + labs[index + 1].slug : '/cse100/bst'}>
+                {index < 2 ? 'Next lab →' : 'Open C++ studio →'}
               </Link>
             )}
           </section>

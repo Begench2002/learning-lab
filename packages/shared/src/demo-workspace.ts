@@ -9,9 +9,10 @@ export function createDemoWorkspace(
   const topic = request.topic.trim();
   const title = topic.length > 72 ? `${topic.slice(0, 69)}…` : topic;
   const createdAt = nowIso();
-  const binaryId = createId('bin');
-  const graphId = createId('graph');
-  const sortId = createId('sort');
+  const hasMaterial = !!(request.links?.length || request.documents?.length || sources.length);
+  const sourceStep = hasMaterial
+    ? 'Open one of your course materials and find a short example you can check.'
+    : 'Choose a worked example from a textbook, instructor or reference you trust.';
   const cardsId = createId('cards');
   const quizId = createId('quiz');
   const drawId = createId('draw');
@@ -21,38 +22,40 @@ export function createDemoWorkspace(
     title,
     topic,
     provenance: 'demo',
-    summary: `A local starter workspace for “${topic}”. Live research and generation were unavailable, so this curriculum is a clearly labeled offline scaffold.`,
+    summary:
+      'Use your own material to set a question, reconstruct an example and check what you remember. This demo is a study plan you can edit.',
     personalization: request.personalization,
     chapters: [
       {
         id: createId('ch'),
-        title: 'Orient to the topic',
-        summary: 'Clarify what you already know and what you want to be able to do.',
-        objectives: ['State the learning goal in your own words', 'Collect the sources you already have'],
-        estimatedMinutes: 25,
+        title: 'Choose a question',
+        summary: 'Set a goal you can check at the end of a study session.',
+        objectives: ['Name the idea you want to explain', 'Identify a source to check your answer'],
+        estimatedMinutes: 10,
         prerequisites: [],
         lessons: [
           {
             id: createId('ls'),
-            title: `What “${title}” means for you`,
-            summary: 'Turn the request into a concrete study target.',
-            objectives: ['Write a one-sentence learning goal', 'List three questions you want answered'],
-            estimatedMinutes: 15,
+            title: `What do you want to understand about ${title}?`,
+            summary: 'Write one question and your best first answer in Lesson notes.',
+            objectives: ['Make your answer specific enough to test'],
+            estimatedMinutes: 10,
             prerequisites: [],
-            interactiveIds: [drawId, quizId],
+            interactiveIds: [quizId],
             blocks: [
-              { type: 'heading', level: 2, text: 'Start from the question you asked' },
+              { type: 'heading', level: 2, text: 'Make the question specific' },
               {
                 type: 'paragraph',
-                text: `You asked to learn: ${topic}. This demo lesson is generated locally because live OpenAI and Exa credentials are not configured. It does not invent citations. Use the canvas to write what you already know, then list the questions a good first chapter should answer.`,
+                text: 'Which part could you demonstrate to a classmate? Pick one idea and give an example. Write down the part you are least sure of.',
               },
               {
                 type: 'callout',
-                tone: 'warning',
-                title: 'Demo content',
-                text: 'This workspace is labeled Demo. Configure OPENAI_API_KEY and EXA_API_KEY on the server to generate a researched live curriculum.',
+                tone: 'note',
+                title: 'Find a reference',
+                text:
+                  sourceStep +
+                  ' Record the page, section or link beside your question so you can find it again.',
               },
-              { type: 'interactive', componentId: drawId },
               { type: 'interactive', componentId: quizId },
             ],
           },
@@ -60,60 +63,59 @@ export function createDemoWorkspace(
       },
       {
         id: createId('ch'),
-        title: 'Core ideas and representations',
-        summary: 'Practice the kinds of interactive tools this platform uses for technical topics.',
-        objectives: ['Inspect a representation interactively', 'Watch a process unfold step by step'],
-        estimatedMinutes: 35,
-        prerequisites: ['Orient to the topic'],
+        title: 'Work through an example',
+        summary: 'Predict each step, then try a small change.',
+        objectives: ['Explain a decision', 'Check where a prediction differs from the example'],
+        estimatedMinutes: 20,
+        prerequisites: ['Your study question'],
         lessons: [
           {
             id: createId('ls'),
-            title: 'Interactive study tools',
-            summary: 'Use the binary converter, graph, and sorting visualizer as study instruments.',
-            objectives: ['Manipulate a representation', 'Describe what changed when you moved a parameter'],
-            estimatedMinutes: 35,
-            prerequisites: ['What the topic means for you'],
-            interactiveIds: [binaryId, graphId, sortId],
+            title: 'Rebuild the example',
+            summary: 'Hide the next step and predict it before you look.',
+            objectives: ['Describe why one step follows another', 'Check a second example'],
+            estimatedMinutes: 20,
+            prerequisites: [],
+            interactiveIds: [drawId],
             blocks: [
-              { type: 'heading', level: 2, text: 'Learn by changing the model' },
+              { type: 'paragraph', text: sourceStep },
               {
-                type: 'paragraph',
-                text: 'Even in demo mode, the interactive engine is real. Toggle bits, move a parameter on a graph, and step through a sort. These components accept only validated JSON — never arbitrary generated JavaScript.',
+                type: 'list',
+                ordered: true,
+                items: [
+                  'Write the starting point. Sketch the next step or type it in Lesson notes.',
+                  'Compare it with the source. Circle or describe the first difference.',
+                  'Change one detail. What else would have to change, and why?',
+                ],
               },
-              {
-                type: 'math',
-                latex: 'S(n) = \\dfrac{1}{(1-p) + p/n}',
-              },
-              { type: 'interactive', componentId: binaryId },
-              { type: 'interactive', componentId: graphId },
-              { type: 'interactive', componentId: sortId },
+              { type: 'interactive', componentId: drawId },
             ],
           },
         ],
       },
       {
         id: createId('ch'),
-        title: 'Practice and review',
-        summary: 'Use flashcards and a short quiz to check whether the first pass stuck.',
-        objectives: ['Self-assess recall', 'Write a next-step study plan'],
-        estimatedMinutes: 20,
-        prerequisites: ['Core ideas and representations'],
+        title: 'Practice from memory',
+        summary: 'Try again with your notes closed, then compare.',
+        objectives: ['Identify a gap in your explanation', 'Decide what to revisit'],
+        estimatedMinutes: 10,
+        prerequisites: ['A worked example'],
         lessons: [
           {
             id: createId('ls'),
-            title: 'Recall and next steps',
-            summary: 'Close the starter path with retrieval practice.',
-            objectives: ['Review key terms', 'Decide what a live researched lesson should cover next'],
-            estimatedMinutes: 20,
-            prerequisites: ['Interactive study tools'],
+            title: 'Explain it to a classmate',
+            summary: 'Answer each prompt from memory. Flip the card for a way to check yourself.',
+            objectives: ['Explain the idea and give an example without looking'],
+            estimatedMinutes: 10,
+            prerequisites: [],
             interactiveIds: [cardsId],
             blocks: [
-              { type: 'heading', level: 2, text: 'Retrieve, then plan' },
+              { type: 'interactive', componentId: cardsId },
+              { type: 'heading', level: 2, text: 'Choose what to revisit' },
               {
                 type: 'paragraph',
-                text: `Use the flashcards to rehearse the questions you wrote in the first lesson. Then note what a researched lesson on ${topic} still needs: definitions, worked examples, and sources you can open.`,
+                text: 'Open the Notebook and compare your explanation with your original answer. Save one follow-up question for tomorrow.',
               },
-              { type: 'interactive', componentId: cardsId },
             ],
           },
         ],
@@ -126,7 +128,8 @@ export function createDemoWorkspace(
           {
             kind: 'insufficient',
             claim: topic,
-            detail: 'This demo workspace was created without live research. No citations were fabricated.',
+            detail:
+              'This plan has no verified subject sources. Check your answers against your course materials.',
             sourceIds: [],
           },
         ],
@@ -144,53 +147,25 @@ export function createDemoWorkspace(
       addedAt: createdAt,
     })),
     interactives: {
-      [binaryId]: {
-        type: 'binary-converter',
-        id: binaryId,
-        title: 'Bit laboratory',
-        bitWidth: 8,
-        initialValue: 42,
-        showTwosComplement: true,
-      },
-      [graphId]: {
-        type: 'math-graph',
-        id: graphId,
-        title: 'Adjustable model',
-        expression: 'amdahl',
-        equationLatex: 'S(n) = \\dfrac{1}{(1-p) + p/n}',
-        xLabel: 'n',
-        yLabel: 'S(n)',
-        xMin: 1,
-        xMax: 32,
-        parameters: [{ key: 'p', label: 'Parallel fraction p', min: 0.1, max: 0.99, step: 0.01, default: 0.7 }],
-      },
-      [sortId]: {
-        type: 'sorting-visualizer',
-        id: sortId,
-        title: 'Step through a sort',
-        algorithm: 'bubble',
-        initialArray: [5, 1, 4, 2, 8, 3],
-      },
       [cardsId]: {
         type: 'flashcards',
         id: cardsId,
-        title: 'Your first questions',
+        title: 'Recall prompts',
         cards: [
           {
             id: 'c1',
-            front: 'Goal',
-            meaning: `What does success look like after studying ${topic}?`,
-            notes: 'Answer in one sentence.',
+            front: 'What is the main idea?',
+            meaning: 'Explain the idea in a sentence. Check the key terms against your source.',
           },
           {
             id: 'c2',
-            front: 'Prerequisite',
-            meaning: 'What do you already know that this topic depends on?',
+            front: 'How does the example work?',
+            meaning: 'Trace the steps in order. Check the first step you had to guess.',
           },
           {
             id: 'c3',
-            front: 'Source',
-            meaning: 'Which uploaded file or link should the first live lesson trust?',
+            front: 'What if one detail changed?',
+            meaning: 'Try a different example. Identify which rule still applies and what changes.',
           },
         ],
       },
@@ -201,33 +176,30 @@ export function createDemoWorkspace(
         questions: [
           {
             id: 'q1',
-            prompt: 'What should you do first in a new topic?',
+            prompt: 'How could you tell whether you understand an example?',
             choices: [
-              'Memorize every term immediately',
-              'State a concrete goal and the questions you want answered',
-              'Skip sources and rely on memory',
-              'Generate citations without opening them',
+              'The explanation looks familiar when I read it.',
+              'I can predict the next step and explain why it follows.',
+              'I have copied all the steps into my notes.',
             ],
             correctIndex: 1,
-            hints: ['A useful curriculum starts from a target, not a pile of facts.'],
-            explanation: 'A concrete goal and a short question list give later lessons something to answer.',
+            hints: ['Which choice asks you to use the idea with the next step hidden?'],
+            explanation:
+              'A prediction gives you something to check. Explain your reasoning before revealing the next step.',
           },
         ],
       },
       [drawId]: {
         type: 'drawing-canvas',
         id: drawId,
-        title: 'Study notes canvas',
-        prompt: 'Write what you already know and three questions you want answered.',
+        title: 'Sketch the example',
+        prompt: 'Draw the starting point, your prediction and the step you want to verify.',
         background: 'lined',
       },
     },
     createdAt,
     updatedAt: createdAt,
-    generationNotes: [
-      'Demo workspace generated locally without live AI.',
-      ...notes,
-    ],
+    generationNotes: ['Demo workspace generated locally without live AI.', ...notes],
   };
 
   return workspace;

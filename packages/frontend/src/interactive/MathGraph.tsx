@@ -2,7 +2,11 @@ import { useMemo, useState } from 'react';
 import type { MathGraphSpec } from '@learning-lab/shared';
 import { MathBlock } from '../components/RichText';
 
-function evaluate(expression: MathGraphSpec['expression'], x: number, params: Record<string, number>): number {
+function evaluate(
+  expression: MathGraphSpec['expression'],
+  x: number,
+  params: Record<string, number>,
+): number {
   switch (expression) {
     case 'amdahl': {
       const p = params.p ?? 0.75;
@@ -64,9 +68,21 @@ export function MathGraph({ spec }: { spec: MathGraphSpec }) {
         <h3 className="text-xl">{spec.title ?? 'Adjustable graph'}</h3>
       </div>
       <MathBlock latex={liveLatex} />
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full rounded-2xl" style={{ background: 'var(--bg-elevated)' }}>
-        <line x1={padLeft} y1={height - padBottom} x2={width - padRight} y2={height - padBottom} stroke="var(--line)" />
-        <line x1={padLeft} y1={padTop} x2={padLeft} y2={height - padBottom} stroke="var(--line)" />
+      <svg
+        role="img"
+        aria-label={`${spec.title ?? 'Graph'}. ${spec.xLabel} ranges from ${spec.xMin} to ${spec.xMax}. ${spec.yLabel} ranges from ${yMin.toFixed(2)} to ${yMax.toFixed(2)}. At the first and last points, ${spec.yLabel} is ${points[0].y.toFixed(2)} and ${points.at(-1)!.y.toFixed(2)}.`}
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-full rounded-2xl"
+        style={{ background: 'var(--bg-elevated)' }}
+      >
+        <line
+          x1={padLeft}
+          y1={height - padBottom}
+          x2={width - padRight}
+          y2={height - padBottom}
+          stroke="var(--muted)"
+        />
+        <line x1={padLeft} y1={padTop} x2={padLeft} y2={height - padBottom} stroke="var(--muted)" />
         <path d={path} fill="none" stroke="var(--accent)" strokeWidth="3" />
         {[0, 0.5, 1].map((tick) => {
           const xValue = spec.xMin + (spec.xMax - spec.xMin) * tick;
@@ -75,7 +91,13 @@ export function MathGraph({ spec }: { spec: MathGraphSpec }) {
           const y = height - padBottom - tick * plotHeight;
           return (
             <g key={tick}>
-              <text x={x} y={height - padBottom + 16} textAnchor="middle" fill="var(--muted)" fontSize="11">
+              <text
+                x={x}
+                y={height - padBottom + 16}
+                textAnchor="middle"
+                fill="var(--muted)"
+                fontSize="11"
+              >
                 {xValue.toFixed(0)}
               </text>
               <text x={padLeft - 10} y={y + 4} textAnchor="end" fill="var(--muted)" fontSize="11">
@@ -84,10 +106,23 @@ export function MathGraph({ spec }: { spec: MathGraphSpec }) {
             </g>
           );
         })}
-        <text x={padLeft + plotWidth / 2} y={height - 10} textAnchor="middle" fill="var(--muted)" fontSize="12">
+        <text
+          x={padLeft + plotWidth / 2}
+          y={height - 10}
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="12"
+        >
           {spec.xLabel}
         </text>
-        <text x={18} y={padTop + plotHeight / 2} textAnchor="middle" fill="var(--muted)" fontSize="12" transform={`rotate(-90 18 ${padTop + plotHeight / 2})`}>
+        <text
+          x={18}
+          y={padTop + plotHeight / 2}
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="12"
+          transform={`rotate(-90 18 ${padTop + plotHeight / 2})`}
+        >
           {spec.yLabel}
         </text>
       </svg>
@@ -105,7 +140,10 @@ export function MathGraph({ spec }: { spec: MathGraphSpec }) {
               step={parameter.step}
               value={params[parameter.key]}
               onChange={(event) =>
-                setParams((current) => ({ ...current, [parameter.key]: Number(event.target.value) }))
+                setParams((current) => ({
+                  ...current,
+                  [parameter.key]: Number(event.target.value),
+                }))
               }
               className="w-full"
             />

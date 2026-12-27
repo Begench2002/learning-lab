@@ -1,5 +1,6 @@
 import {
   createDemoWorkspace,
+  workspaceSchema,
   offlineTutorReply,
   type HealthResponse,
   type LearnRequest,
@@ -69,8 +70,13 @@ export async function fetchHealth(): Promise<HealthResponse> {
       markUnavailable();
       return OFFLINE_HEALTH;
     }
+    const report = await response.json();
+    if (typeof report?.liveAi !== 'boolean' || typeof report?.liveSearch !== 'boolean') {
+      markUnavailable();
+      return OFFLINE_HEALTH;
+    }
     backendState = 'up';
-    return (await response.json()) as HealthResponse;
+    return report;
   } catch {
     markUnavailable();
     return OFFLINE_HEALTH;
@@ -104,7 +110,11 @@ export async function createLearningWorkspace(request: LearnRequest): Promise<Wo
       body: JSON.stringify(request),
     });
     if (response.ok) {
-      return (await response.json()) as Workspace;
+      const workspace = workspaceSchema.safeParse(await response.json());
+      if (workspace.success) return workspace.data;
+      throw new RequestError(
+        'This course could not be opened. Your existing courses are unchanged.',
+      );
     }
     if (isClientError(response.status)) {
       throw new RequestError(await extractErrorMessage(response));
@@ -131,7 +141,19 @@ export async function askTutor(request: TutorRequest): Promise<TutorResponse> {
       body: JSON.stringify(request),
     });
     if (response.ok) {
-      return (await response.json()) as TutorResponse;
+      const data = await response.json();
+      if (
+        (data?.mode !== 'live' && data?.mode !== 'offline') ||
+        typeof data.reply !== 'string' ||
+        !Array.isArray(data.citations) ||
+        !data.citations.every(
+          (ref: unknown) =>
+            ref && typeof ref === 'object' && 'sourceId' in ref && typeof ref.sourceId === 'string',
+        )
+      ) {
+        throw new RequestError('The tutor returned an unreadable answer. Please try again.');
+      }
+      return data;
     }
     if (isClientError(response.status)) {
       throw new RequestError(await extractErrorMessage(response));

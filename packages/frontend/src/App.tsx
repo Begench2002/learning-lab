@@ -1,14 +1,26 @@
-import { BstLesson } from './cse100/bst/Lesson';
-import { Cse100 } from './cse100/Cse100';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, type ReactNode, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AppHeader } from './components/AppHeader';
+import { AppHeader, type ServiceMode } from './components/AppHeader';
 import { fetchHealth } from './lib/api';
 import { HomePage } from './pages/HomePage';
-import { RoadmapPage } from './pages/RoadmapPage';
-import { WorkspacePage } from './pages/WorkspacePage';
 import { getPreferences, savePreferences } from './storage/db';
 
+// Keep the code editor, diagrams and math renderer out of the library download.
+const BstLesson = lazy(() => import('./cse100/bst/Lesson').then((m) => ({ default: m.BstLesson })));
+const Cse100 = lazy(() => import('./cse100/Cse100').then((m) => ({ default: m.Cse100 })));
+const CseCourse = lazy(() => import('./pages/CseCourse').then((m) => ({ default: m.CseCourse })));
+const PracticePage = lazy(() =>
+  import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })),
+);
+const NotebookPage = lazy(() =>
+  import('./pages/NotebookPage').then((m) => ({ default: m.NotebookPage })),
+);
+const RoadmapPage = lazy(() =>
+  import('./pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })),
+);
+const WorkspacePage = lazy(() =>
+  import('./pages/WorkspacePage').then((m) => ({ default: m.WorkspacePage })),
+);
 const Practice = lazy(() =>
   import('./cse100/practice/Practice').then(({ Practice }) => ({ default: Practice })),
 );
@@ -30,10 +42,73 @@ function pendingTheme() {
   }
 }
 
-function ScrollToTop() {
+class PageBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <main className="page-width directory">
+        <h1>This page couldn’t open</h1>
+        <p role="alert" className="my-4">
+          Check your connection and reload the page to try again.
+        </p>
+        <button className="btn btn-primary" onClick={() => window.location.reload()}>
+          Reload page
+        </button>
+      </main>
+    );
+  }
+}
+
+function StudyRoutes() {
+  const { pathname } = useLocation();
+  return (
+    <PageBoundary key={pathname}>
+      <Suspense
+        fallback={
+          <main className="page-width directory">
+            <p role="status">Opening your study space…</p>
+          </main>
+        }
+      >
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/practice" element={<PracticePage />} />
+          <Route path="/notebook" element={<NotebookPage />} />
+          <Route path="/cse100/bst" element={<BstLesson />} />
+          <Route path="/cse100/practice" element={<Practice />} />
+          <Route path="/cse100" element={<CseCourse />} />
+          <Route path="/cse100/:lab" element={<Cse100 />} />
+          <Route path="/workspace/:workspaceId" element={<RoadmapPage />} />
+          <Route path="/workspace/:workspaceId/lesson/:lessonId" element={<WorkspacePage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </PageBoundary>
+  );
+}
+
+function PageNavigation() {
   const { pathname } = useLocation();
   useEffect(() => {
     if (window.scrollY) window.scrollTo(0, 0);
+    const names: Record<string, string> = {
+      '/': 'Library',
+      '/practice': 'Practice',
+      '/notebook': 'Notebook',
+      '/cse100': 'Advanced Data Structures',
+      '/cse100/bst': 'Tree search in C++',
+      '/cse100/practice': 'CSE 100 practice',
+      '/cse100/access': 'Arrays and lists',
+      '/cse100/search': 'Search cost',
+      '/cse100/trees': 'Search trees',
+    };
+    document.title =
+      (names[pathname] ?? (pathname.includes('/lesson/') ? 'Lesson' : 'Course')) +
+      ' · Learning Lab';
   }, [pathname]);
   return null;
 }
@@ -42,7 +117,7 @@ export function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const changedTheme = useRef(false);
   const [themeError, setThemeError] = useState(false);
-  const [liveLabel, setLiveLabel] = useState('Checking tutor mode…');
+  const [service, setService] = useState<ServiceMode>('checking');
 
   function changeTheme(next: 'light' | 'dark') {
     changedTheme.current = true;
@@ -79,47 +154,27 @@ export function App() {
     }
     fetchHealth()
       .then((health) => {
-        setLiveLabel(health.liveAi && health.liveSearch ? 'Live AI ready' : 'Sample and offline mode');
+        if (health.liveAi === true) setService(health.liveSearch === true ? 'live' : 'ai');
+        else setService(health.liveSearch === true ? 'search' : 'local');
       })
-      .catch(() => setLiveLabel('Backend unavailable — local samples still work'));
+      .catch(() => setService('local'));
   }, []);
 
   return (
     <HashRouter>
-      <ScrollToTop />
+      <PageNavigation />
       <div className="app-shell">
         <AppHeader
           theme={theme}
           onToggleTheme={() => changeTheme(theme === 'dark' ? 'light' : 'dark')}
-          liveLabel={liveLabel}
+          service={service}
         />
         {themeError && (
           <p className="text-center" role="alert">
             Theme changed for this visit only.
           </p>
         )}
-        <Routes>
-          <Route path="/cse100/bst" element={<BstLesson />} />
-          <Route
-            path="/cse100/practice"
-            element={
-              <Suspense
-                fallback={
-                  <p role="status" className="text-center">
-                    Opening practice…
-                  </p>
-                }
-              >
-                <Practice />
-              </Suspense>
-            }
-          />
-          <Route path="/cse100/:lab?" element={<Cse100 />} />
-          <Route path="/" element={<HomePage />} />
-          <Route path="/workspace/:workspaceId" element={<RoadmapPage />} />
-          <Route path="/workspace/:workspaceId/lesson/:lessonId" element={<WorkspacePage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <StudyRoutes />
       </div>
     </HashRouter>
   );

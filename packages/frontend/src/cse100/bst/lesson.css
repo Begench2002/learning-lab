@@ -1,28 +1,28 @@
 .bst {
-  --bright: #075f48;
-  --mint: #146a38;
-  --soft: #e4f3df;
-  --graph: #f3f5eb;
-  --grid: #cfdacd;
-  --graphline: #7b9688;
-  --dim: #5f746b;
+  --bright: #2852db;
+  --mint: #0b7564;
+  --soft: #eaf0ff;
+  --graph: #eff4ff;
+  --grid: #c5d4f0;
+  --graphline: #7d92bb;
+  --dim: #4b6083;
   --amber: var(--warn);
   --sand: #fff1dd;
   --shadow-sm: var(--shadow);
   width: var(--page-width);
   margin: auto;
-  padding: 22px 0 70px;
+  padding: 0 0 70px;
   font-size: 16px;
   line-height: 1.55;
 }
 .dark .bst {
-  --bright: #086248;
-  --mint: #9aea95;
-  --soft: #183f29;
-  --graph: #172d28;
-  --grid: #35514a;
-  --graphline: #789c8d;
-  --dim: #a4bbb3;
+  --bright: #3454c9;
+  --mint: #82e2ce;
+  --soft: #243860;
+  --graph: #172542;
+  --grid: #30476f;
+  --graphline: #768cb4;
+  --dim: #b1c6ed;
   --sand: #44291d;
 }
 .bst button,
@@ -86,12 +86,12 @@
   text-decoration: underline;
 }
 .bst-head {
-  margin: 10px 0 22px;
+  margin: 0 0 18px;
 }
 .bst h1 {
   font-size: clamp(29px, 3.1vw, 42px);
   line-height: 1.15;
-  font-weight: 500;
+  font-weight: 680;
   letter-spacing: -0.047em;
 }
 .bst nav {
@@ -139,7 +139,7 @@
   min-width: 0;
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
-  border-radius: 10px;
+  border-radius: 16px;
   background: var(--surface);
 }
 .bst-board {
@@ -248,7 +248,7 @@
   background: var(--bright);
   color: #fff;
   border-color: var(--bright);
-  box-shadow: 0 0 0 7px #49aa852b;
+  box-shadow: 0 0 0 7px #5277f62b;
 }
 .bst .bst-node.bad {
   border-color: var(--amber);
@@ -262,7 +262,7 @@
   display: grid;
   place-items: center;
   border: 2px solid var(--graph);
-  background: #15312c;
+  background: #183264;
   color: #fff;
   font-size: 13px;
   width: 24px;
@@ -325,7 +325,7 @@
 }
 .bst-guide h2 {
   font-size: clamp(23px, 2.3vw, 31px);
-  font-weight: 500;
+  font-weight: 680;
   line-height: 1.16;
   letter-spacing: -0.04em;
   margin-top: 8px;
@@ -489,8 +489,8 @@
 .bst-snapshot code:first-of-type {
   font-size: 13px;
   padding: 8px;
-  background: #152823;
-  color: #f4f6ec;
+  background: #13203a;
+  color: #f6f8ff;
   border-radius: 4px;
 }
 .bst-lens {
@@ -543,8 +543,8 @@
   margin: 0;
 }
 .bst-editor {
-  background: #152823;
-  color: #f4f6ec;
+  background: #13203a;
+  color: #f6f8ff;
   padding: 14px 0;
   border-radius: 14px;
   font:
@@ -563,7 +563,7 @@
 }
 .bst-editor i {
   font-style: normal;
-  color: #a4beb3;
+  color: #b6c6e4;
   min-width: 14px;
 }
 .bst-editor em {
@@ -577,17 +577,17 @@
   resize: vertical;
   line-height: 1.3;
   overflow-wrap: anywhere;
-  background: #25453e;
-  color: #9bf6de;
+  background: #283e70;
+  color: #c3dbff;
   min-width: 0;
   flex: 1;
   font: inherit;
   padding: 5px;
-  border: 1px solid #a6cdbc;
+  border: 1px solid #9bb7ec;
   border-radius: 6px;
 }
 .bst-editor .lit {
-  background: #316253;
+  background: #34538c;
 }
 .bst-cases {
   display: grid;
@@ -614,10 +614,10 @@
 @media (hover: hover) {
   .bst button:enabled:hover:not(.bst-text):not(.bst-primary) {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px #49aa8530;
+    box-shadow: 0 0 0 3px #5277f630;
   }
   .bst .bst-primary:enabled:hover {
-    background: #064b38;
+    background: #183aa8;
   }
 }
 @media (min-width: 901px) {
@@ -652,9 +652,6 @@
   }
 }
 @media (max-width: 620px) {
-  .bst {
-    padding-top: 14px;
-  }
   .bst-answer {
     grid-template-columns: 1fr;
     gap: 4px;
@@ -753,7 +750,7 @@
   overflow-wrap: anywhere;
 }
 .bst-editor textarea:focus-visible {
-  outline: 2px solid #d8ffde;
+  outline: 2px solid #dce8ff;
 }
 .bst-editor textarea {
   min-height: 3.5em;
